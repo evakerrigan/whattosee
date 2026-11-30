@@ -51,7 +51,11 @@ const createMovieSchema = z.object({
   country: countryInputSchema.nullable().optional(),
   genres: z.array(genreInputSchema).default([]),
   healingSlugs: z.array(z.string()).default([]),
+  isWomensClub: z.boolean().default(false),
+  isBestDramas: z.boolean().default(false),
 });
+
+const patchMovieSchema = createMovieSchema.partial();
 
 router.get('/me', (req, res) => {
   res.json({
@@ -169,6 +173,8 @@ router.post(
         descriptionRu: input.descriptionRu,
         review: input.review,
         reviewRu: input.reviewRu,
+        isWomensClub: input.isWomensClub,
+        isBestDramas: input.isBestDramas,
         ...(countryId ? { country: { connect: { id: countryId } } } : {}),
         ...(genreIds.length > 0 ? { genres: { connect: genreIds } } : {}),
         ...(input.healingSlugs.length > 0
@@ -187,6 +193,96 @@ router.post(
     });
 
     res.status(201).json(movie);
+  })
+);
+
+router.patch(
+  '/movies/:id',
+  asyncHandler(async (req, res) => {
+    const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+    const input = patchMovieSchema.parse(req.body);
+
+    let countryUpdate:
+      | { connect: { id: string } }
+      | { disconnect: true }
+      | undefined;
+    if (input.country === null) {
+      countryUpdate = { disconnect: true };
+    } else if (input.country) {
+      const country = await prisma.country.upsert({
+        where: { slug: input.country.slug },
+        update: {},
+        create: input.country,
+      });
+      countryUpdate = { connect: { id: country.id } };
+    }
+
+    let genresUpdate: { set: { id: string }[] } | undefined;
+    if (input.genres !== undefined) {
+      const genreIds: { id: string }[] = [];
+      for (const g of input.genres) {
+        const genre = await prisma.genre.upsert({
+          where: { slug: g.slug },
+          update: {},
+          create: g,
+        });
+        genreIds.push({ id: genre.id });
+      }
+      genresUpdate = { set: genreIds };
+    }
+
+    const movie = await prisma.movie.update({
+      where: { id },
+      data: {
+        ...(input.title !== undefined ? { title: input.title } : {}),
+        ...(input.titleRu !== undefined ? { titleRu: input.titleRu } : {}),
+        ...(input.originalTitle !== undefined
+          ? { originalTitle: input.originalTitle }
+          : {}),
+        ...(input.year !== undefined ? { year: input.year } : {}),
+        ...(input.posterUrl !== undefined
+          ? { posterUrl: input.posterUrl }
+          : {}),
+        ...(input.imdbRating !== undefined
+          ? { imdbRating: input.imdbRating }
+          : {}),
+        ...(input.otherRating !== undefined
+          ? { otherRating: input.otherRating }
+          : {}),
+        ...(input.otherRatingSource !== undefined
+          ? { otherRatingSource: input.otherRatingSource }
+          : {}),
+        ...(input.description !== undefined
+          ? { description: input.description }
+          : {}),
+        ...(input.descriptionRu !== undefined
+          ? { descriptionRu: input.descriptionRu }
+          : {}),
+        ...(input.review !== undefined ? { review: input.review } : {}),
+        ...(input.reviewRu !== undefined ? { reviewRu: input.reviewRu } : {}),
+        ...(input.isWomensClub !== undefined
+          ? { isWomensClub: input.isWomensClub }
+          : {}),
+        ...(input.isBestDramas !== undefined
+          ? { isBestDramas: input.isBestDramas }
+          : {}),
+        ...(countryUpdate ? { country: countryUpdate } : {}),
+        ...(genresUpdate ? { genres: genresUpdate } : {}),
+        ...(input.healingSlugs !== undefined
+          ? {
+              healings: {
+                set: input.healingSlugs.map((slug) => ({ slug })),
+              },
+            }
+          : {}),
+      },
+      include: {
+        country: true,
+        genres: true,
+        healings: true,
+      },
+    });
+    res.json(movie);
   })
 );
 

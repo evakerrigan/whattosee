@@ -12,6 +12,7 @@ export const en = {
   'nav.catalog': 'Catalog',
   'nav.healing': 'Remedies',
   'nav.womensClub': 'Women’s Club',
+  'nav.bestDramas': 'Best Dramas',
 
   'theme.switchToLight': 'Switch to light theme',
   'theme.switchToDark': 'Switch to dark theme',
@@ -64,8 +65,15 @@ export const en = {
   'womensClub.title': 'Women’s Club',
   'womensClub.subtitle':
     'Discussions, watch parties, and films to talk about together.',
+  'womensClub.error': 'Could not load the films.',
   'womensClub.soon':
     'This section is coming soon — we are preparing the first selections and club meetings.',
+
+  'bestDramas.title': 'Best Dramas',
+  'bestDramas.subtitle':
+    'Atmospheric Asian dramas that pull you in from the first episode.',
+  'bestDramas.error': 'Could not load the dramas.',
+  'bestDramas.empty': 'Nothing here yet — first dramas are coming soon.',
 
   'notFound.subtitle': 'Page not found',
   'notFound.description':

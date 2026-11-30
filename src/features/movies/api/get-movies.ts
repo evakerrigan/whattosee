@@ -7,6 +7,8 @@ export type MovieFilters = {
   genre?: string;
   country?: string;
   healing?: string;
+  womensClub?: boolean;
+  bestDramas?: boolean;
 };
 
 // Язык входит в ключ кэша: при переключении данные перезапрашиваются, а не
@@ -27,6 +29,8 @@ export const getMovies = async (
   if (filters.genre) params.set('genre', filters.genre);
   if (filters.country) params.set('country', filters.country);
   if (filters.healing) params.set('healing', filters.healing);
+  if (filters.womensClub) params.set('womensClub', 'true');
+  if (filters.bestDramas) params.set('bestDramas', 'true');
 
   const { data } = await apiClient.get<MovieCard[]>(
     `/movies?${params.toString()}`

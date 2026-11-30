@@ -28,6 +28,7 @@
 .brand {
   display: flex;
   flex-direction: column;
+  flex-shrink: 0;
   line-height: 1.15;
 
   &:hover {
@@ -47,14 +48,20 @@
 
 .nav {
   display: flex;
+  align-items: center;
   gap: $spacing-sm;
   margin-left: auto;
+
+  @media (max-width: $breakpoint-md) {
+    flex-wrap: wrap;
+  }
 }
 
 .navLink {
   color: var(--color-text-muted);
   padding: $spacing-xs $spacing-sm;
   border-radius: 6px;
+  white-space: nowrap;
   transition: color 0.2s ease;
 
   &:hover {
@@ -66,6 +73,7 @@
 .actions {
   display: flex;
   align-items: center;
+  flex-shrink: 0;
   gap: $spacing-sm;
 }
 

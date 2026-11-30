@@ -6,6 +6,7 @@ import { MovieRoute } from './routes/movie';
 import { HealingRoute } from './routes/healing';
 import { HealingDetailRoute } from './routes/healing-detail';
 import { WomensClubRoute } from './routes/womens-club';
+import { BestDramasRoute } from './routes/best-dramas';
 import { AdminRoute } from './routes/admin';
 import { NotFoundRoute } from './routes/not-found';
 
@@ -20,6 +21,7 @@ export const router = createBrowserRouter([
       { path: 'healing', element: <HealingRoute /> },
       { path: 'healing/:slug', element: <HealingDetailRoute /> },
       { path: 'womens-club', element: <WomensClubRoute /> },
+      { path: 'best-dramas', element: <BestDramasRoute /> },
       { path: 'admin', element: <AdminRoute /> },
       { path: '*', element: <NotFoundRoute /> },
     ],

@@ -8,8 +8,10 @@ import {
   useAdminLookup,
   useAdminMovies,
   useAdminSession,
+  useAdminUpdateMovie,
   type AdminCountryInput,
   type AdminGenreInput,
+  type AdminMovieItem,
 } from '@/features/admin/api';
 import styles from './admin.module.scss';
 
@@ -29,6 +31,8 @@ interface MovieFormState {
   country: AdminCountryInput | null;
   genres: AdminGenreInput[];
   healingSlugs: string[];
+  isWomensClub: boolean;
+  isBestDramas: boolean;
 }
 
 const emptyForm: MovieFormState = {
@@ -47,6 +51,8 @@ const emptyForm: MovieFormState = {
   country: null,
   genres: [],
   healingSlugs: [],
+  isWomensClub: false,
+  isBestDramas: false,
 };
 
 export const AdminRoute = () => {
@@ -55,6 +61,7 @@ export const AdminRoute = () => {
   const logoutMutation = useAdminLogout();
   const lookupMutation = useAdminLookup();
   const createMutation = useAdminCreateMovie();
+  const updateMutation = useAdminUpdateMovie();
   const deleteMutation = useAdminDeleteMovie();
 
   const isAuthenticated = Boolean(session?.authenticated);
@@ -64,6 +71,8 @@ export const AdminRoute = () => {
   const [password, setPassword] = useState('');
   const [lookupQuery, setLookupQuery] = useState('');
   const [lookupYear, setLookupYear] = useState('');
+  const [movieSearch, setMovieSearch] = useState('');
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState<MovieFormState>(emptyForm);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
@@ -165,11 +174,11 @@ export const AdminRoute = () => {
     }));
   };
 
-  const handleCreate = async (e: FormEvent) => {
+  const handleSave = async (e: FormEvent) => {
     e.preventDefault();
     setStatusMessage(null);
 
-    await createMutation.mutateAsync({
+    const payload = {
       title: form.title.trim(),
       titleRu: form.titleRu.trim() || form.title.trim(),
       originalTitle: form.originalTitle.trim() || null,
@@ -189,13 +198,70 @@ export const AdminRoute = () => {
       country: form.country,
       genres: form.genres,
       healingSlugs: form.healingSlugs,
-    });
+      isWomensClub: form.isWomensClub,
+      isBestDramas: form.isBestDramas,
+    };
+
+    if (editingId) {
+      await updateMutation.mutateAsync({ id: editingId, payload });
+      setEditingId(null);
+      setForm(emptyForm);
+      setStatusMessage('Изменения сохранены.');
+      return;
+    }
+
+    await createMutation.mutateAsync(payload);
 
     setForm(emptyForm);
     setLookupQuery('');
     setLookupYear('');
     setStatusMessage('Фильм добавлен в каталог.');
   };
+
+  const startEdit = (m: AdminMovieItem) => {
+    setStatusMessage(null);
+    setEditingId(m.id);
+    setForm({
+      title: m.title,
+      titleRu: m.titleRu,
+      originalTitle: m.originalTitle ?? '',
+      year: m.year ? String(m.year) : '',
+      posterUrl: m.posterUrl ?? '',
+      imdbRating: m.imdbRating != null ? String(m.imdbRating) : '',
+      otherRating: m.otherRating != null ? String(m.otherRating) : '',
+      otherRatingSource: m.otherRatingSource ?? 'TMDB',
+      description: m.description,
+      descriptionRu: m.descriptionRu,
+      review: m.review,
+      reviewRu: m.reviewRu,
+      country: m.country,
+      genres: m.genres,
+      healingSlugs: m.healings.map((h) => h.slug),
+      isWomensClub: m.isWomensClub,
+      isBestDramas: m.isBestDramas,
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const cancelEdit = () => {
+    setEditingId(null);
+    setForm(emptyForm);
+    setStatusMessage(null);
+  };
+
+  const searchLower = movieSearch.trim().toLowerCase();
+  const filteredMovies = movies?.filter((m) => {
+    if (!searchLower) return true;
+    return (
+      m.title.toLowerCase().includes(searchLower) ||
+      m.titleRu.toLowerCase().includes(searchLower) ||
+      (m.originalTitle ?? '').toLowerCase().includes(searchLower) ||
+      (m.year ? String(m.year).includes(searchLower) : false)
+    );
+  });
+
+  const isSaving = createMutation.isPending || updateMutation.isPending;
+  const saveError = createMutation.isError || updateMutation.isError;
 
   return (
     <div className={styles.wrap}>
@@ -254,8 +320,23 @@ export const AdminRoute = () => {
         )}
       </section>
 
-      <form onSubmit={handleCreate} className={styles.card}>
-        <h2 className={styles.title}>2. Карточка фильма и твоя рецензия</h2>
+      <form onSubmit={handleSave} className={styles.card}>
+        <div className={styles.head} style={{ marginBottom: '12px' }}>
+          <h2 className={styles.title} style={{ margin: 0 }}>
+            {editingId
+              ? '2. Редактировать фильм'
+              : '2. Карточка фильма и твоя рецензия'}
+          </h2>
+          {editingId && (
+            <button
+              type="button"
+              className={`${styles.btn} ${styles.btnSecondary}`}
+              onClick={cancelEdit}
+            >
+              Отмена
+            </button>
+          )}
+        </div>
 
         {form.posterUrl && (
           <div className={styles.preview}>
@@ -369,9 +450,35 @@ export const AdminRoute = () => {
           </div>
         </div>
 
+        <div className={styles.field}>
+          <label>Разделы</label>
+          <div className={styles.chips}>
+            <label className={styles.chipLabel}>
+              <input
+                type="checkbox"
+                checked={form.isWomensClub}
+                onChange={(e) =>
+                  setForm({ ...form, isWomensClub: e.target.checked })
+                }
+              />
+              Женский клуб
+            </label>
+            <label className={styles.chipLabel}>
+              <input
+                type="checkbox"
+                checked={form.isBestDramas}
+                onChange={(e) =>
+                  setForm({ ...form, isBestDramas: e.target.checked })
+                }
+              />
+              Лучшие дорамы
+            </label>
+          </div>
+        </div>
+
         {healings && healings.length > 0 && (
           <div className={styles.field}>
-            <label>Категории «Лечебника»</label>
+            <label>Для лечения (Лечебник)</label>
             <div className={styles.chips}>
               {healings.map((h) => (
                 <label key={h.slug} className={styles.chipLabel}>
@@ -387,17 +494,17 @@ export const AdminRoute = () => {
           </div>
         )}
 
-        {createMutation.isError && (
+        {saveError && (
           <p className={styles.error}>Ошибка при сохранении фильма.</p>
         )}
         {statusMessage && <p className={styles.success}>{statusMessage}</p>}
 
-        <button
-          type="submit"
-          className={styles.btn}
-          disabled={createMutation.isPending}
-        >
-          {createMutation.isPending ? 'Сохраняю…' : 'Добавить фильм'}
+        <button type="submit" className={styles.btn} disabled={isSaving}>
+          {isSaving
+            ? 'Сохраняю…'
+            : editingId
+              ? 'Сохранить изменения'
+              : 'Добавить фильм'}
         </button>
       </form>
 
@@ -405,8 +512,19 @@ export const AdminRoute = () => {
         <h2 className={styles.title}>
           Фильмы в базе {movies ? `(${movies.length})` : ''}
         </h2>
+        <div className={styles.field}>
+          <input
+            type="search"
+            placeholder="Поиск фильма по названию, оригиналу или году…"
+            value={movieSearch}
+            onChange={(e) => setMovieSearch(e.target.value)}
+          />
+        </div>
         <div className={styles.movieList}>
-          {movies?.map((m) => (
+          {filteredMovies?.length === 0 && (
+            <p className={styles.muted}>Ничего не найдено.</p>
+          )}
+          {filteredMovies?.map((m) => (
             <div key={m.id} className={styles.movieRow}>
               <div className={styles.movieInfo}>
                 {m.posterUrl ? (
@@ -422,18 +540,28 @@ export const AdminRoute = () => {
                   </div>
                 </div>
               </div>
-              <button
-                type="button"
-                className={`${styles.btn} ${styles.btnDanger}`}
-                disabled={deleteMutation.isPending}
-                onClick={() => {
-                  if (window.confirm(`Удалить «${m.titleRu || m.title}»?`)) {
-                    deleteMutation.mutate(m.id);
-                  }
-                }}
-              >
-                Удалить
-              </button>
+              <div className={styles.row}>
+                <button
+                  type="button"
+                  className={`${styles.btn} ${styles.btnSecondary}`}
+                  style={{ padding: '6px 12px', fontSize: '0.85rem' }}
+                  onClick={() => startEdit(m)}
+                >
+                  Редактировать
+                </button>
+                <button
+                  type="button"
+                  className={`${styles.btn} ${styles.btnDanger}`}
+                  disabled={deleteMutation.isPending}
+                  onClick={() => {
+                    if (window.confirm(`Удалить «${m.titleRu || m.title}»?`)) {
+                      deleteMutation.mutate(m.id);
+                    }
+                  }}
+                >
+                  Удалить
+                </button>
+              </div>
             </div>
           ))}
         </div>

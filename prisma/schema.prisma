@@ -36,8 +36,10 @@ model Movie {
   country   Country? @relation(fields: [countryId], references: [id])
   countryId String?
 
-  genres   Genre[]   @relation("MovieGenres")
-  healings Healing[] @relation("MovieHealings")
+  genres       Genre[]   @relation("MovieGenres")
+  healings     Healing[] @relation("MovieHealings")
+  isWomensClub Boolean   @default(false)
+  isBestDramas Boolean   @default(false)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

@@ -15,9 +15,11 @@ const listQuerySchema = z.object({
   genre: z.string().min(1).optional(),
   country: z.string().min(1).optional(),
   healing: z.string().min(1).optional(),
+  womensClub: z.enum(['true', 'false']).optional(),
+  bestDramas: z.enum(['true', 'false']).optional(),
 });
 
-// GET /api/movies?genre=&country=&healing=&lang=
+// GET /api/movies?genre=&country=&healing=&womensClub=&bestDramas=&lang=
 router.get(
   '/',
   asyncHandler(async (req, res) => {
@@ -29,6 +31,8 @@ router.get(
         ...(q.genre ? { genres: { some: { slug: q.genre } } } : {}),
         ...(q.country ? { country: { slug: q.country } } : {}),
         ...(q.healing ? { healings: { some: { slug: q.healing } } } : {}),
+        ...(q.womensClub === 'true' ? { isWomensClub: true } : {}),
+        ...(q.bestDramas === 'true' ? { isBestDramas: true } : {}),
       },
       select: movieCardSelect,
       orderBy: { createdAt: 'desc' },

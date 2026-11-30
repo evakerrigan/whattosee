@@ -11,6 +11,7 @@ export const ru: Dictionary = {
   'nav.catalog': 'Каталог',
   'nav.healing': 'Лечебник',
   'nav.womensClub': 'Женский клуб',
+  'nav.bestDramas': 'Лучшие дорамы',
 
   'theme.switchToLight': 'Включить светлую тему',
   'theme.switchToDark': 'Включить тёмную тему',
@@ -65,8 +66,15 @@ export const ru: Dictionary = {
   'womensClub.title': 'Женский клуб',
   'womensClub.subtitle':
     'Обсуждения, совместные просмотры и фильмы, о которых хочется говорить вместе.',
+  'womensClub.error': 'Не удалось загрузить фильмы.',
   'womensClub.soon':
     'Раздел скоро появится — готовим первые подборки и встречи клуба.',
+
+  'bestDramas.title': 'Лучшие дорамы',
+  'bestDramas.subtitle':
+    'Атмосферные дорамы, которые затягивают с первой серии и не отпускают.',
+  'bestDramas.error': 'Не удалось загрузить подборку.',
+  'bestDramas.empty': 'Пока здесь пусто — скоро добавим первые дорамы.',
 
   'notFound.subtitle': 'Страница не найдена',
   'notFound.description':

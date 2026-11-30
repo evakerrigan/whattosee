@@ -53,17 +53,29 @@ export interface CreateMoviePayload {
   country?: AdminCountryInput | null;
   genres: AdminGenreInput[];
   healingSlugs: string[];
+  isWomensClub: boolean;
+  isBestDramas: boolean;
 }
 
 export interface AdminMovieItem {
   id: string;
   title: string;
   titleRu: string;
+  originalTitle: string | null;
   year: number | null;
   posterUrl: string | null;
   imdbRating: number | null;
   otherRating: number | null;
   otherRatingSource: string | null;
+  description: string;
+  descriptionRu: string;
+  review: string;
+  reviewRu: string;
+  isWomensClub: boolean;
+  isBestDramas: boolean;
+  country: AdminCountryInput | null;
+  genres: AdminGenreInput[];
+  healings: { slug: string }[];
 }
 
 export const adminKeys = {
@@ -151,6 +163,46 @@ export const useAdminDeleteMovie = () => {
       qc.invalidateQueries({ queryKey: adminKeys.movies });
       qc.invalidateQueries({ queryKey: movieKeys.all });
       qc.invalidateQueries({ queryKey: healingKeys.all });
+    },
+  });
+};
+
+export const useAdminUpdateMovie = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      id,
+      payload,
+    }: {
+      id: string;
+      payload: Partial<CreateMoviePayload>;
+    }) => {
+      const { data } = await apiClient.patch(`/admin/movies/${id}`, payload);
+      return data;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: adminKeys.movies });
+      qc.invalidateQueries({ queryKey: movieKeys.all });
+      qc.invalidateQueries({ queryKey: healingKeys.all });
+    },
+  });
+};
+
+export const useAdminToggleWomensClub = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      id,
+      isWomensClub,
+    }: {
+      id: string;
+      isWomensClub: boolean;
+    }) => {
+      await apiClient.patch(`/admin/movies/${id}`, { isWomensClub });
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: adminKeys.movies });
+      qc.invalidateQueries({ queryKey: movieKeys.all });
     },
   });
 };
