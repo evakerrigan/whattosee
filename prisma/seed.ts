@@ -68,6 +68,15 @@ const healings = [
     description: 'Simply healing: warm, beautiful, with a long afterglow.',
     descriptionRu: 'Просто лечит: тёплое, красивое, с долгим послевкусием.',
   },
+  {
+    slug: 'motivation',
+    title: 'Motivating',
+    titleRu: 'Мотивирующее',
+    description:
+      'Films that restore inner drive, spark courage, and remind you why it is worth moving forward.',
+    descriptionRu:
+      'Фильмы, которые возвращают внутреннюю опору, вкус к делу и желание двигаться вперёд.',
+  },
 ];
 
 // --- Фильмы --------------------------------------------------------------
