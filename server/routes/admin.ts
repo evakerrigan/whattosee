@@ -1,0 +1,202 @@
+import { Router } from 'express';
+import { z } from 'zod';
+import { prisma } from '../lib/prisma.js';
+import { asyncHandler } from '../lib/async-handler.js';
+import { fetchMovieMetadata } from '../lib/movie-metadata.js';
+import {
+  clearAdminSessionCookie,
+  isAdminConfigured,
+  isAdminRequest,
+  requireAdmin,
+  setAdminSessionCookie,
+  verifyAdminPassword,
+} from '../lib/admin-auth.js';
+
+const router = Router();
+
+const loginSchema = z.object({
+  password: z.string().min(1),
+});
+
+const lookupSchema = z.object({
+  query: z.string().min(1),
+  year: z.number().int().min(1880).max(2100).optional(),
+});
+
+const genreInputSchema = z.object({
+  slug: z.string().min(1),
+  name: z.string().min(1),
+  nameRu: z.string().min(1),
+});
+
+const countryInputSchema = z.object({
+  slug: z.string().min(1),
+  name: z.string().min(1),
+  nameRu: z.string().min(1),
+});
+
+const createMovieSchema = z.object({
+  title: z.string().min(1),
+  titleRu: z.string().min(1),
+  originalTitle: z.string().nullable().optional(),
+  year: z.number().int().min(1880).max(2100).nullable().optional(),
+  posterUrl: z.string().url().nullable().optional(),
+  imdbRating: z.number().min(0).max(10).nullable().optional(),
+  otherRating: z.number().min(0).max(10).nullable().optional(),
+  otherRatingSource: z.string().nullable().optional(),
+  description: z.string(),
+  descriptionRu: z.string(),
+  review: z.string(),
+  reviewRu: z.string(),
+  country: countryInputSchema.nullable().optional(),
+  genres: z.array(genreInputSchema).default([]),
+  healingSlugs: z.array(z.string()).default([]),
+});
+
+router.get('/me', (req, res) => {
+  res.json({
+    configured: isAdminConfigured(),
+    authenticated: isAdminRequest(req),
+  });
+});
+
+router.post(
+  '/login',
+  asyncHandler(async (req, res) => {
+    if (!isAdminConfigured()) {
+      res.status(503).json({ error: 'ADMIN_PASSWORD is not configured' });
+      return;
+    }
+
+    const { password } = loginSchema.parse(req.body);
+    if (!verifyAdminPassword(password)) {
+      res.status(401).json({ error: 'Invalid password' });
+      return;
+    }
+
+    setAdminSessionCookie(res);
+    res.json({ ok: true });
+  })
+);
+
+router.post('/logout', (_req, res) => {
+  clearAdminSessionCookie(res);
+  res.json({ ok: true });
+});
+
+router.use(requireAdmin);
+
+router.post(
+  '/lookup',
+  asyncHandler(async (req, res) => {
+    const tmdbApiKey = process.env.TMDB_API_KEY?.trim();
+    if (!tmdbApiKey) {
+      res.status(503).json({ error: 'TMDB_API_KEY is not configured' });
+      return;
+    }
+
+    const { query, year } = lookupSchema.parse(req.body);
+    const omdbApiKey = process.env.OMDB_API_KEY?.trim() || undefined;
+
+    const meta = await fetchMovieMetadata({
+      title: query,
+      year: year ?? null,
+      tmdbApiKey,
+      omdbApiKey,
+    });
+
+    if (!meta) {
+      res.status(404).json({ error: 'Movie not found on TMDB' });
+      return;
+    }
+
+    res.json(meta);
+  })
+);
+
+router.get(
+  '/movies',
+  asyncHandler(async (_req, res) => {
+    const movies = await prisma.movie.findMany({
+      include: {
+        country: true,
+        genres: true,
+        healings: true,
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+
+    res.json(movies);
+  })
+);
+
+router.post(
+  '/movies',
+  asyncHandler(async (req, res) => {
+    const input = createMovieSchema.parse(req.body);
+
+    let countryId: string | undefined;
+    if (input.country) {
+      const country = await prisma.country.upsert({
+        where: { slug: input.country.slug },
+        update: {},
+        create: input.country,
+      });
+      countryId = country.id;
+    }
+
+    const genreIds: { id: string }[] = [];
+    for (const g of input.genres) {
+      const genre = await prisma.genre.upsert({
+        where: { slug: g.slug },
+        update: {},
+        create: g,
+      });
+      genreIds.push({ id: genre.id });
+    }
+
+    const movie = await prisma.movie.create({
+      data: {
+        title: input.title,
+        titleRu: input.titleRu,
+        originalTitle: input.originalTitle ?? null,
+        year: input.year ?? null,
+        posterUrl: input.posterUrl ?? null,
+        imdbRating: input.imdbRating ?? null,
+        otherRating: input.otherRating ?? null,
+        otherRatingSource: input.otherRatingSource ?? null,
+        description: input.description,
+        descriptionRu: input.descriptionRu,
+        review: input.review,
+        reviewRu: input.reviewRu,
+        ...(countryId ? { country: { connect: { id: countryId } } } : {}),
+        ...(genreIds.length > 0 ? { genres: { connect: genreIds } } : {}),
+        ...(input.healingSlugs.length > 0
+          ? {
+              healings: {
+                connect: input.healingSlugs.map((slug) => ({ slug })),
+              },
+            }
+          : {}),
+      },
+      include: {
+        country: true,
+        genres: true,
+        healings: true,
+      },
+    });
+
+    res.status(201).json(movie);
+  })
+);
+
+router.delete(
+  '/movies/:id',
+  asyncHandler(async (req, res) => {
+    const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+    await prisma.movie.delete({ where: { id } });
+    res.json({ ok: true });
+  })
+);
+
+export default router;

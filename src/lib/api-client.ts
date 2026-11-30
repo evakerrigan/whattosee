@@ -11,6 +11,7 @@ export const getAuthToken = (): string | null => bearerToken;
 
 export const apiClient: AxiosInstance = axios.create({
   baseURL: env.API_URL,
+  withCredentials: true,
 });
 
 apiClient.interceptors.request.use((config) => {

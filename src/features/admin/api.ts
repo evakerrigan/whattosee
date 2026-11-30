@@ -1,0 +1,156 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { apiClient } from '@/lib/api-client';
+import { movieKeys } from '@/features/movies/api/get-movies';
+import { healingKeys } from '@/features/healing/api/get-healings';
+
+export interface AdminSession {
+  configured: boolean;
+  authenticated: boolean;
+}
+
+export interface AdminGenreInput {
+  slug: string;
+  name: string;
+  nameRu: string;
+}
+
+export interface AdminCountryInput {
+  slug: string;
+  name: string;
+  nameRu: string;
+}
+
+export interface LookupResult {
+  tmdbId: number;
+  mediaType: 'movie' | 'tv';
+  imdbId: string | null;
+  title: string;
+  titleRu: string;
+  originalTitle: string | null;
+  year: number | null;
+  posterUrl: string | null;
+  description: string | null;
+  descriptionRu: string | null;
+  tmdbRating: number | null;
+  imdbRating: number | null;
+  genres: AdminGenreInput[];
+  country: AdminCountryInput | null;
+}
+
+export interface CreateMoviePayload {
+  title: string;
+  titleRu: string;
+  originalTitle?: string | null;
+  year?: number | null;
+  posterUrl?: string | null;
+  imdbRating?: number | null;
+  otherRating?: number | null;
+  otherRatingSource?: string | null;
+  description: string;
+  descriptionRu: string;
+  review: string;
+  reviewRu: string;
+  country?: AdminCountryInput | null;
+  genres: AdminGenreInput[];
+  healingSlugs: string[];
+}
+
+export interface AdminMovieItem {
+  id: string;
+  title: string;
+  titleRu: string;
+  year: number | null;
+  posterUrl: string | null;
+  imdbRating: number | null;
+  otherRating: number | null;
+  otherRatingSource: string | null;
+}
+
+export const adminKeys = {
+  session: ['admin', 'session'] as const,
+  movies: ['admin', 'movies'] as const,
+};
+
+export const useAdminSession = () =>
+  useQuery({
+    queryKey: adminKeys.session,
+    queryFn: async (): Promise<AdminSession> => {
+      const { data } = await apiClient.get<AdminSession>('/admin/me');
+      return data;
+    },
+  });
+
+export const useAdminLogin = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (password: string) => {
+      await apiClient.post('/admin/login', { password });
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: adminKeys.session });
+    },
+  });
+};
+
+export const useAdminLogout = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      await apiClient.post('/admin/logout');
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: adminKeys.session });
+      qc.removeQueries({ queryKey: adminKeys.movies });
+    },
+  });
+};
+
+export const useAdminLookup = () =>
+  useMutation({
+    mutationFn: async (payload: { query: string; year?: number }) => {
+      const { data } = await apiClient.post<LookupResult>(
+        '/admin/lookup',
+        payload
+      );
+      return data;
+    },
+  });
+
+export const useAdminMovies = (enabled: boolean) =>
+  useQuery({
+    queryKey: adminKeys.movies,
+    enabled,
+    queryFn: async (): Promise<AdminMovieItem[]> => {
+      const { data } = await apiClient.get<AdminMovieItem[]>('/admin/movies');
+      return data;
+    },
+  });
+
+export const useAdminCreateMovie = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (payload: CreateMoviePayload) => {
+      const { data } = await apiClient.post('/admin/movies', payload);
+      return data;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: adminKeys.movies });
+      qc.invalidateQueries({ queryKey: movieKeys.all });
+      qc.invalidateQueries({ queryKey: healingKeys.all });
+    },
+  });
+};
+
+export const useAdminDeleteMovie = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      await apiClient.delete(`/admin/movies/${id}`);
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: adminKeys.movies });
+      qc.invalidateQueries({ queryKey: movieKeys.all });
+      qc.invalidateQueries({ queryKey: healingKeys.all });
+    },
+  });
+};
