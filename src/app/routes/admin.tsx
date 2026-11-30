@@ -35,7 +35,14 @@ interface MovieFormState {
   healingSlugs: string[];
   isWomensClub: boolean;
   isBestDramas: boolean;
+  isNotForEveryone: boolean;
 }
+
+const SCI_FI_GENRE: AdminGenreInput = {
+  slug: 'sci-fi',
+  name: 'Sci-Fi',
+  nameRu: 'Фантастика',
+};
 
 const emptyForm: MovieFormState = {
   title: '',
@@ -55,6 +62,7 @@ const emptyForm: MovieFormState = {
   healingSlugs: [],
   isWomensClub: false,
   isBestDramas: false,
+  isNotForEveryone: false,
 };
 
 export const AdminRoute = () => {
@@ -231,6 +239,7 @@ export const AdminRoute = () => {
       healingSlugs: form.healingSlugs,
       isWomensClub: form.isWomensClub,
       isBestDramas: form.isBestDramas,
+      isNotForEveryone: form.isNotForEveryone,
     };
 
     if (editingId) {
@@ -270,6 +279,7 @@ export const AdminRoute = () => {
       healingSlugs: m.healings.map((h) => h.slug),
       isWomensClub: m.isWomensClub,
       isBestDramas: m.isBestDramas,
+      isNotForEveryone: m.isNotForEveryone,
     });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -577,6 +587,16 @@ export const AdminRoute = () => {
             <label className={styles.chipLabel}>
               <input
                 type="checkbox"
+                checked={form.isNotForEveryone}
+                onChange={(e) =>
+                  setForm({ ...form, isNotForEveryone: e.target.checked })
+                }
+              />
+              Кино не для всех
+            </label>
+            <label className={styles.chipLabel}>
+              <input
+                type="checkbox"
                 checked={form.isWomensClub}
                 onChange={(e) =>
                   setForm({ ...form, isWomensClub: e.target.checked })
@@ -593,6 +613,23 @@ export const AdminRoute = () => {
                 }
               />
               Лучшие дорамы
+            </label>
+            <label className={styles.chipLabel}>
+              <input
+                type="checkbox"
+                checked={form.genres.some((g) => g.slug === 'sci-fi')}
+                onChange={(e) =>
+                  setForm({
+                    ...form,
+                    genres: e.target.checked
+                      ? form.genres.some((g) => g.slug === 'sci-fi')
+                        ? form.genres
+                        : [...form.genres, SCI_FI_GENRE]
+                      : form.genres.filter((g) => g.slug !== 'sci-fi'),
+                  })
+                }
+              />
+              Фантастика
             </label>
           </div>
         </div>

@@ -65,6 +65,7 @@ export interface CreateMoviePayload {
   healingSlugs: string[];
   isWomensClub: boolean;
   isBestDramas: boolean;
+  isNotForEveryone: boolean;
 }
 
 export interface AdminMovieItem {
@@ -83,6 +84,7 @@ export interface AdminMovieItem {
   reviewRu: string;
   isWomensClub: boolean;
   isBestDramas: boolean;
+  isNotForEveryone: boolean;
   country: AdminCountryInput | null;
   genres: AdminGenreInput[];
   healings: { slug: string }[];

@@ -8,7 +8,7 @@ export const ru: Dictionary = {
   'brand.title': 'что посмотреть',
   'brand.tagline': 'кино не для всех',
 
-  'nav.catalog': 'Каталог',
+  'nav.catalog': 'Весь каталог',
   'nav.healing': 'Лечебник',
   'nav.womensClub': 'Женский клуб',
   'nav.bestDramas': 'Лучшие дорамы',
@@ -29,9 +29,13 @@ export const ru: Dictionary = {
   'home.hero.lead':
     'Непопсовая авторская подборка. Никакого мейнстрима — только то, что оставляет след и просит пересмотра.',
   'home.hero.catalog': 'Смотреть каталог',
+  'home.hero.notForEveryone': 'Кино не для всех',
   'home.hero.healing': 'Лечебник',
-  'home.featured.title': 'Из подборки',
-  'home.featured.more': 'весь каталог →',
+  'home.hero.womensClub': 'Женский клуб',
+  'home.hero.bestDramas': 'Лучшие дорамы',
+  'home.hero.sciFi': 'Фантастика',
+  'home.featured.title': 'Кино не для всех',
+  'home.featured.more': 'весь раздел →',
   'home.healingTeaser.title': 'Кино как терапия',
   'home.healingTeaser.more': 'весь лечебник →',
 
@@ -75,6 +79,12 @@ export const ru: Dictionary = {
     'Атмосферные дорамы, которые затягивают с первой серии и не отпускают.',
   'bestDramas.error': 'Не удалось загрузить подборку.',
   'bestDramas.empty': 'Пока здесь пусто — скоро добавим первые дорамы.',
+
+  'notForEveryone.title': 'Кино не для всех',
+  'notForEveryone.subtitle':
+    'Артхаус, смелые и нестандартные фильмы, которые остаются с вами надолго.',
+  'notForEveryone.error': 'Не удалось загрузить подборку.',
+  'notForEveryone.empty': 'Пока здесь пусто — скоро добавим первые фильмы.',
 
   'notFound.subtitle': 'Страница не найдена',
   'notFound.description':

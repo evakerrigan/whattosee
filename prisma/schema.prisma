@@ -38,8 +38,9 @@ model Movie {
 
   genres       Genre[]   @relation("MovieGenres")
   healings     Healing[] @relation("MovieHealings")
-  isWomensClub Boolean   @default(false)
-  isBestDramas Boolean   @default(false)
+  isWomensClub     Boolean   @default(false)
+  isBestDramas     Boolean   @default(false)
+  isNotForEveryone Boolean   @default(false)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

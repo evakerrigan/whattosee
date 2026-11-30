@@ -9,7 +9,7 @@ export const en = {
   'brand.title': 'what to see',
   'brand.tagline': 'cinema not for everyone',
 
-  'nav.catalog': 'Catalog',
+  'nav.catalog': 'All Catalog',
   'nav.healing': 'Remedies',
   'nav.womensClub': 'Women’s Club',
   'nav.bestDramas': 'Best Dramas',
@@ -30,9 +30,13 @@ export const en = {
   'home.hero.lead':
     'A non-mainstream, personal selection. No blockbusters — only films that leave a mark and ask to be rewatched.',
   'home.hero.catalog': 'Browse the catalog',
+  'home.hero.notForEveryone': 'Cinema not for everyone',
   'home.hero.healing': 'Remedies',
-  'home.featured.title': 'From the selection',
-  'home.featured.more': 'whole catalog →',
+  'home.hero.womensClub': 'Women’s Club',
+  'home.hero.bestDramas': 'Best Dramas',
+  'home.hero.sciFi': 'Sci-Fi',
+  'home.featured.title': 'Cinema not for everyone',
+  'home.featured.more': 'see all →',
   'home.healingTeaser.title': 'Cinema as therapy',
   'home.healingTeaser.more': 'all remedies →',
 
@@ -74,6 +78,12 @@ export const en = {
     'Atmospheric Asian dramas that pull you in from the first episode.',
   'bestDramas.error': 'Could not load the dramas.',
   'bestDramas.empty': 'Nothing here yet — first dramas are coming soon.',
+
+  'notForEveryone.title': 'Cinema Not for Everyone',
+  'notForEveryone.subtitle':
+    'Arthouse, bold, and unconventional films that stay with you.',
+  'notForEveryone.error': 'Could not load the films.',
+  'notForEveryone.empty': 'Nothing here yet — first films are coming soon.',
 
   'notFound.subtitle': 'Page not found',
   'notFound.description':

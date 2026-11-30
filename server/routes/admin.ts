@@ -63,6 +63,7 @@ const createMovieSchema = z.object({
   healingSlugs: z.array(z.string()).default([]),
   isWomensClub: z.boolean().default(false),
   isBestDramas: z.boolean().default(false),
+  isNotForEveryone: z.boolean().default(false),
 });
 
 const patchMovieSchema = createMovieSchema.partial();
@@ -207,6 +208,7 @@ router.post(
         reviewRu: input.reviewRu,
         isWomensClub: input.isWomensClub,
         isBestDramas: input.isBestDramas,
+        isNotForEveryone: input.isNotForEveryone,
         ...(countryId ? { country: { connect: { id: countryId } } } : {}),
         ...(genreIds.length > 0 ? { genres: { connect: genreIds } } : {}),
         ...(input.healingSlugs.length > 0
@@ -297,6 +299,9 @@ router.patch(
           : {}),
         ...(input.isBestDramas !== undefined
           ? { isBestDramas: input.isBestDramas }
+          : {}),
+        ...(input.isNotForEveryone !== undefined
+          ? { isNotForEveryone: input.isNotForEveryone }
           : {}),
         ...(countryUpdate ? { country: countryUpdate } : {}),
         ...(genresUpdate ? { genres: genresUpdate } : {}),

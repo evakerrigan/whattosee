@@ -6,7 +6,7 @@ import styles from './home.module.scss';
 
 export const HomeRoute = () => {
   const { t } = useTranslation();
-  const { data: movies } = useMovies({});
+  const { data: movies } = useMovies({ notForEveryone: true });
   const { data: healings } = useHealings();
 
   const featured = movies?.slice(0, 6);
@@ -19,11 +19,32 @@ export const HomeRoute = () => {
         <h1 className={styles.hero__title}>{t('home.hero.title')}</h1>
         <p className={styles.hero__lead}>{t('home.hero.lead')}</p>
         <div className={styles.hero__actions}>
-          <Link to="/movies" className={`${styles.btn} ${styles.btnPrimary}`}>
-            {t('home.hero.catalog')}
+          <Link
+            to="/not-for-everyone"
+            className={`${styles.btn} ${styles.btnPrimary}`}
+          >
+            {t('home.hero.notForEveryone')}
           </Link>
           <Link to="/healing" className={`${styles.btn} ${styles.btnGhost}`}>
             {t('home.hero.healing')}
+          </Link>
+          <Link
+            to="/womens-club"
+            className={`${styles.btn} ${styles.btnGhost}`}
+          >
+            {t('home.hero.womensClub')}
+          </Link>
+          <Link
+            to="/best-dramas"
+            className={`${styles.btn} ${styles.btnGhost}`}
+          >
+            {t('home.hero.bestDramas')}
+          </Link>
+          <Link
+            to="/movies?genre=sci-fi"
+            className={`${styles.btn} ${styles.btnGhost}`}
+          >
+            {t('home.hero.sciFi')}
           </Link>
         </div>
       </section>
@@ -32,7 +53,7 @@ export const HomeRoute = () => {
         <section className={styles.section}>
           <div className={styles.section__head}>
             <h2>{t('home.featured.title')}</h2>
-            <Link to="/movies" className={styles.more}>
+            <Link to="/not-for-everyone" className={styles.more}>
               {t('home.featured.more')}
             </Link>
           </div>
