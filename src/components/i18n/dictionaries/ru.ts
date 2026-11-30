@@ -10,6 +10,7 @@ export const ru: Dictionary = {
 
   'nav.catalog': 'Каталог',
   'nav.healing': 'Лечебник',
+  'nav.womensClub': 'Женский клуб',
 
   'theme.switchToLight': 'Включить светлую тему',
   'theme.switchToDark': 'Включить тёмную тему',
@@ -60,6 +61,12 @@ export const ru: Dictionary = {
     many: '{count} фильмов',
     other: '{count} фильма',
   }),
+
+  'womensClub.title': 'Женский клуб',
+  'womensClub.subtitle':
+    'Обсуждения, совместные просмотры и фильмы, о которых хочется говорить вместе.',
+  'womensClub.soon':
+    'Раздел скоро появится — готовим первые подборки и встречи клуба.',
 
   'notFound.subtitle': 'Страница не найдена',
   'notFound.description':

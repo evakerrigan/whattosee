@@ -25,6 +25,9 @@ export const AppLayout = () => {
             <NavLink to="/healing" className={navLinkClass}>
               {t('nav.healing')}
             </NavLink>
+            <NavLink to="/womens-club" className={navLinkClass}>
+              {t('nav.womensClub')}
+            </NavLink>
           </nav>
 
           <div className={styles.actions}>

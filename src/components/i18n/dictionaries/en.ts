@@ -11,6 +11,7 @@ export const en = {
 
   'nav.catalog': 'Catalog',
   'nav.healing': 'Remedies',
+  'nav.womensClub': 'Women’s Club',
 
   'theme.switchToLight': 'Switch to light theme',
   'theme.switchToDark': 'Switch to dark theme',
@@ -59,6 +60,12 @@ export const en = {
     one: '{count} film',
     other: '{count} films',
   }),
+
+  'womensClub.title': 'Women’s Club',
+  'womensClub.subtitle':
+    'Discussions, watch parties, and films to talk about together.',
+  'womensClub.soon':
+    'This section is coming soon — we are preparing the first selections and club meetings.',
 
   'notFound.subtitle': 'Page not found',
   'notFound.description':
