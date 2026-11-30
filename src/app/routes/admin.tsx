@@ -7,11 +7,13 @@ import {
   useAdminLogout,
   useAdminLookup,
   useAdminMovies,
+  useAdminSearch,
   useAdminSession,
   useAdminUpdateMovie,
   type AdminCountryInput,
   type AdminGenreInput,
   type AdminMovieItem,
+  type SearchCandidate,
 } from '@/features/admin/api';
 import styles from './admin.module.scss';
 
@@ -59,6 +61,7 @@ export const AdminRoute = () => {
   const { data: session, isLoading: sessionLoading } = useAdminSession();
   const loginMutation = useAdminLogin();
   const logoutMutation = useAdminLogout();
+  const searchMutation = useAdminSearch();
   const lookupMutation = useAdminLookup();
   const createMutation = useAdminCreateMovie();
   const updateMutation = useAdminUpdateMovie();
@@ -71,6 +74,8 @@ export const AdminRoute = () => {
   const [password, setPassword] = useState('');
   const [lookupQuery, setLookupQuery] = useState('');
   const [lookupYear, setLookupYear] = useState('');
+  const [candidates, setCandidates] = useState<SearchCandidate[]>([]);
+  const [searchEmpty, setSearchEmpty] = useState(false);
   const [movieSearch, setMovieSearch] = useState('');
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState<MovieFormState>(emptyForm);
@@ -132,21 +137,17 @@ export const AdminRoute = () => {
     );
   }
 
-  const handleLookup = async (e: FormEvent) => {
-    e.preventDefault();
+  const selectCandidate = async (candidate: {
+    tmdbId: number;
+    mediaType: 'movie' | 'tv';
+  }) => {
     setStatusMessage(null);
-    if (!lookupQuery.trim()) return;
-
-    const parsedYear = lookupYear.trim()
-      ? Number(lookupYear.trim())
-      : undefined;
     const meta = await lookupMutation.mutateAsync({
-      query: lookupQuery.trim(),
-      ...(parsedYear && Number.isFinite(parsedYear)
-        ? { year: parsedYear }
-        : {}),
+      tmdbId: candidate.tmdbId,
+      mediaType: candidate.mediaType,
     });
 
+    setCandidates([]);
     setForm((prev) => ({
       ...prev,
       title: meta.title,
@@ -163,6 +164,36 @@ export const AdminRoute = () => {
       country: meta.country,
       genres: meta.genres,
     }));
+  };
+
+  const handleLookup = async (e: FormEvent) => {
+    e.preventDefault();
+    setStatusMessage(null);
+    setSearchEmpty(false);
+    setCandidates([]);
+    if (!lookupQuery.trim()) return;
+
+    const parsedYear = lookupYear.trim()
+      ? Number(lookupYear.trim())
+      : undefined;
+    const results = await searchMutation.mutateAsync({
+      query: lookupQuery.trim(),
+      ...(parsedYear && Number.isFinite(parsedYear)
+        ? { year: parsedYear }
+        : {}),
+    });
+
+    if (results.length === 0) {
+      setSearchEmpty(true);
+      return;
+    }
+
+    if (results.length === 1) {
+      await selectCandidate(results[0]);
+      return;
+    }
+
+    setCandidates(results);
   };
 
   const toggleHealing = (slug: string) => {
@@ -308,15 +339,105 @@ export const AdminRoute = () => {
           <button
             type="submit"
             className={styles.btn}
-            disabled={lookupMutation.isPending}
+            disabled={searchMutation.isPending || lookupMutation.isPending}
           >
-            {lookupMutation.isPending ? 'Ищу…' : 'Найти'}
+            {searchMutation.isPending || lookupMutation.isPending
+              ? 'Ищу…'
+              : 'Найти'}
           </button>
         </form>
-        {lookupMutation.isError && (
+        {(searchMutation.isError || lookupMutation.isError) && (
           <p className={styles.error}>
-            Не удалось найти фильм (проверь название или TMDB_API_KEY).
+            Не удалось выполнить поиск (проверь название или TMDB_API_KEY).
           </p>
+        )}
+        {searchEmpty && (
+          <p
+            className={styles.muted}
+            style={{ marginTop: 12, marginBottom: 0 }}
+          >
+            Ничего не найдено — попробуй указать оригинальное/английское
+            название или год.
+          </p>
+        )}
+        {candidates.length > 0 && (
+          <div className={styles.movieList} style={{ marginTop: 14 }}>
+            {candidates.map((c) => (
+              <div
+                key={`${c.mediaType}-${c.tmdbId}`}
+                className={styles.movieRow}
+              >
+                <div className={styles.movieInfo}>
+                  {c.posterUrl ? (
+                    <img src={c.posterUrl} alt="" className={styles.thumb} />
+                  ) : (
+                    <div className={styles.noThumb} />
+                  )}
+                  <div>
+                    <strong>{c.title}</strong>
+                    <div className={styles.muted} style={{ margin: 0 }}>
+                      {c.originalTitle ? `${c.originalTitle} • ` : ''}
+                      {c.year ?? '?'} •{' '}
+                      {c.mediaType === 'tv' ? 'Сериал / дорама' : 'Фильм'}
+                    </div>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  className={styles.btn}
+                  style={{ padding: '6px 12px', fontSize: '0.85rem' }}
+                  disabled={lookupMutation.isPending}
+                  onClick={() => selectCandidate(c)}
+                >
+                  Выбрать
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+        {searchEmpty && (
+          <p
+            className={styles.muted}
+            style={{ marginTop: 12, marginBottom: 0 }}
+          >
+            Ничего не найдено — попробуй указать оригинальное/английское
+            название или год.
+          </p>
+        )}
+        {candidates.length > 0 && (
+          <div className={styles.movieList} style={{ marginTop: 14 }}>
+            {candidates.map((c) => (
+              <div
+                key={`${c.mediaType}-${c.tmdbId}`}
+                className={styles.movieRow}
+              >
+                <div className={styles.movieInfo}>
+                  {c.posterUrl ? (
+                    <img src={c.posterUrl} alt="" className={styles.thumb} />
+                  ) : (
+                    <div className={styles.noThumb} />
+                  )}
+                  <div>
+                    <strong>{c.title}</strong>
+                    <div className={styles.muted} style={{ margin: 0 }}>
+                      {c.originalTitle ? `${c.originalTitle} • ` : ''}
+                      {c.year ?? '?'} •{' '}
+                      {c.mediaType === 'tv' ? 'Сериал / дорама' : 'Фильм'}
+                    </div>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  className={styles.btn}
+                  style={{ padding: '6px 12px', fontSize: '0.85rem' }}
+                  disabled={lookupMutation.isPending}
+                  onClick={() => selectCandidate(c)}
+                >
+                  Выбрать
+                </button>
+              </div>
+            ))}
+          </div>
         )}
       </section>
 

@@ -18,6 +18,16 @@ export interface TmdbCountryPair {
   nameRu: string;
 }
 
+export interface TmdbSearchCandidate {
+  tmdbId: number;
+  mediaType: MediaType;
+  title: string;
+  originalTitle: string | null;
+  year: number | null;
+  posterUrl: string | null;
+  overview: string | null;
+}
+
 export interface MovieMetadata {
   tmdbId: number;
   mediaType: MediaType;
@@ -44,6 +54,8 @@ interface TmdbSearchResult {
   original_name?: string;
   release_date?: string;
   first_air_date?: string;
+  poster_path?: string | null;
+  overview?: string | null;
   popularity?: number;
 }
 
@@ -176,6 +188,42 @@ async function searchTmdb(
   return null;
 }
 
+export async function searchTmdbCandidates(options: {
+  query: string;
+  year?: number | null;
+  tmdbApiKey: string;
+}): Promise<TmdbSearchCandidate[]> {
+  const client = createTmdbClient(options.tmdbApiKey);
+  const query = options.query.replace(/\s*\([^)]*\)\s*/g, ' ').trim();
+  if (!query) return [];
+
+  const { data } = await client.get<{ results: TmdbSearchResult[] }>(
+    '/search/multi',
+    { params: { query, language: 'ru-RU', include_adult: false } }
+  );
+
+  const items = (data.results ?? []).filter(
+    (r) => r.media_type === 'movie' || r.media_type === 'tv'
+  );
+
+  const sorted = options.year
+    ? [...items].sort(
+        (a, b) =>
+          scoreCandidate(b, options.year) - scoreCandidate(a, options.year)
+      )
+    : items;
+
+  return sorted.slice(0, 8).map((r) => ({
+    tmdbId: r.id,
+    mediaType: r.media_type as MediaType,
+    title: r.title ?? r.name ?? '',
+    originalTitle: r.original_title ?? r.original_name ?? null,
+    year: parseYear(r.release_date ?? r.first_air_date),
+    posterUrl: r.poster_path ? `${TMDB_IMAGE_BASE}${r.poster_path}` : null,
+    overview: r.overview?.trim() || null,
+  }));
+}
+
 export async function fetchOmdbImdbRating(
   imdbId: string,
   omdbApiKey: string
@@ -228,21 +276,29 @@ function buildCountry(detailsEn: TmdbDetailsResponse): TmdbCountryPair | null {
 }
 
 export async function fetchMovieMetadata(options: {
-  title: string;
+  title?: string;
   titleRu?: string | null;
   originalTitle?: string | null;
   year?: number | null;
+  tmdbId?: number;
+  mediaType?: MediaType;
   tmdbApiKey: string;
   omdbApiKey?: string;
 }): Promise<MovieMetadata | null> {
   const client = createTmdbClient(options.tmdbApiKey);
-  const queries = [
-    options.title,
-    options.originalTitle ?? '',
-    options.titleRu ?? '',
-  ];
 
-  const found = await searchTmdb(client, queries, options.year);
+  const found =
+    options.tmdbId && options.mediaType
+      ? { id: options.tmdbId, mediaType: options.mediaType }
+      : await searchTmdb(
+          client,
+          [
+            options.title ?? '',
+            options.originalTitle ?? '',
+            options.titleRu ?? '',
+          ],
+          options.year
+        );
   if (!found) return null;
 
   const path = `/${found.mediaType}/${found.id}`;
@@ -258,7 +314,7 @@ export async function fetchMovieMetadata(options: {
   const en = enRes.data;
   const ru = ruRes.data;
 
-  const title = en.title ?? en.name ?? options.title;
+  const title = en.title ?? en.name ?? options.title ?? '';
   const titleRu = ru.title ?? ru.name ?? options.titleRu ?? title;
   const originalTitle =
     en.original_title ?? en.original_name ?? options.originalTitle ?? null;

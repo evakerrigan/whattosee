@@ -2,7 +2,10 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { prisma } from '../lib/prisma.js';
 import { asyncHandler } from '../lib/async-handler.js';
-import { fetchMovieMetadata } from '../lib/movie-metadata.js';
+import {
+  fetchMovieMetadata,
+  searchTmdbCandidates,
+} from '../lib/movie-metadata.js';
 import {
   clearAdminSessionCookie,
   isAdminConfigured,
@@ -18,9 +21,16 @@ const loginSchema = z.object({
   password: z.string().min(1),
 });
 
-const lookupSchema = z.object({
+const searchSchema = z.object({
   query: z.string().min(1),
   year: z.number().int().min(1880).max(2100).optional(),
+});
+
+const lookupSchema = z.object({
+  query: z.string().min(1).optional(),
+  year: z.number().int().min(1880).max(2100).optional(),
+  tmdbId: z.number().int().positive().optional(),
+  mediaType: z.enum(['movie', 'tv']).optional(),
 });
 
 const genreInputSchema = z.object({
@@ -91,6 +101,26 @@ router.post('/logout', (_req, res) => {
 router.use(requireAdmin);
 
 router.post(
+  '/search',
+  asyncHandler(async (req, res) => {
+    const tmdbApiKey = process.env.TMDB_API_KEY?.trim();
+    if (!tmdbApiKey) {
+      res.status(503).json({ error: 'TMDB_API_KEY is not configured' });
+      return;
+    }
+
+    const { query, year } = searchSchema.parse(req.body);
+    const results = await searchTmdbCandidates({
+      query,
+      year: year ?? null,
+      tmdbApiKey,
+    });
+
+    res.json({ results });
+  })
+);
+
+router.post(
   '/lookup',
   asyncHandler(async (req, res) => {
     const tmdbApiKey = process.env.TMDB_API_KEY?.trim();
@@ -99,12 +129,14 @@ router.post(
       return;
     }
 
-    const { query, year } = lookupSchema.parse(req.body);
+    const { query, year, tmdbId, mediaType } = lookupSchema.parse(req.body);
     const omdbApiKey = process.env.OMDB_API_KEY?.trim() || undefined;
 
     const meta = await fetchMovieMetadata({
       title: query,
       year: year ?? null,
+      tmdbId,
+      mediaType,
       tmdbApiKey,
       omdbApiKey,
     });

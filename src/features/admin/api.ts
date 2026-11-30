@@ -20,6 +20,16 @@ export interface AdminCountryInput {
   nameRu: string;
 }
 
+export interface SearchCandidate {
+  tmdbId: number;
+  mediaType: 'movie' | 'tv';
+  title: string;
+  originalTitle: string | null;
+  year: number | null;
+  posterUrl: string | null;
+  overview: string | null;
+}
+
 export interface LookupResult {
   tmdbId: number;
   mediaType: 'movie' | 'tv';
@@ -117,9 +127,25 @@ export const useAdminLogout = () => {
   });
 };
 
-export const useAdminLookup = () =>
+export const useAdminSearch = () =>
   useMutation({
     mutationFn: async (payload: { query: string; year?: number }) => {
+      const { data } = await apiClient.post<{ results: SearchCandidate[] }>(
+        '/admin/search',
+        payload
+      );
+      return data.results;
+    },
+  });
+
+export const useAdminLookup = () =>
+  useMutation({
+    mutationFn: async (payload: {
+      query?: string;
+      year?: number;
+      tmdbId?: number;
+      mediaType?: 'movie' | 'tv';
+    }) => {
       const { data } = await apiClient.post<LookupResult>(
         '/admin/lookup',
         payload
