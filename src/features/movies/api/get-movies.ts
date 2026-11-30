@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { useLocale, type Locale } from '@/components/i18n';
 import { apiClient } from '@/lib/api-client';
 import type { MovieCard } from '@/types/movie';
 
@@ -8,29 +9,36 @@ export type MovieFilters = {
   healing?: string;
 };
 
+// Язык входит в ключ кэша: при переключении данные перезапрашиваются, а не
+// показываются на прежнем языке.
 export const movieKeys = {
   all: ['movies'] as const,
-  list: (filters: MovieFilters) => [...movieKeys.all, 'list', filters] as const,
-  detail: (id: string) => [...movieKeys.all, 'detail', id] as const,
+  list: (locale: Locale, filters: MovieFilters) =>
+    [...movieKeys.all, 'list', locale, filters] as const,
+  detail: (locale: Locale, id: string) =>
+    [...movieKeys.all, 'detail', locale, id] as const,
 };
 
 export const getMovies = async (
+  locale: Locale,
   filters: MovieFilters = {}
 ): Promise<MovieCard[]> => {
-  const params = new URLSearchParams();
+  const params = new URLSearchParams({ lang: locale });
   if (filters.genre) params.set('genre', filters.genre);
   if (filters.country) params.set('country', filters.country);
   if (filters.healing) params.set('healing', filters.healing);
 
-  const qs = params.toString();
   const { data } = await apiClient.get<MovieCard[]>(
-    `/movies${qs ? `?${qs}` : ''}`
+    `/movies?${params.toString()}`
   );
   return data;
 };
 
-export const useMovies = (filters: MovieFilters = {}) =>
-  useQuery({
-    queryKey: movieKeys.list(filters),
-    queryFn: () => getMovies(filters),
+export const useMovies = (filters: MovieFilters = {}) => {
+  const locale = useLocale();
+
+  return useQuery({
+    queryKey: movieKeys.list(locale, filters),
+    queryFn: () => getMovies(locale, filters),
   });
+};

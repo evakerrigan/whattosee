@@ -1,21 +1,23 @@
 import { Link, useParams } from 'react-router-dom';
+import { useTranslation } from '@/components/i18n';
 import { useMovie } from '@/features/movies';
 import styles from './movie.module.scss';
 
 export const MovieRoute = () => {
+  const { t } = useTranslation();
   const { id = '' } = useParams();
   const { data: movie, isLoading, isError } = useMovie(id);
 
   if (isLoading) {
-    return <p className={styles.status}>Загрузка…</p>;
+    return <p className={styles.status}>{t('common.loading')}</p>;
   }
 
   if (isError || !movie) {
     return (
       <div className={styles.status}>
-        <p>Фильм не найден.</p>
+        <p>{t('movie.notFound')}</p>
         <Link to="/movies" className={styles.back}>
-          ← В каталог
+          {t('movie.back')}
         </Link>
       </div>
     );
@@ -24,7 +26,7 @@ export const MovieRoute = () => {
   return (
     <article className={styles.movie}>
       <Link to="/movies" className={styles.back}>
-        ← В каталог
+        {t('movie.back')}
       </Link>
 
       <div className={styles.layout}>
@@ -59,7 +61,7 @@ export const MovieRoute = () => {
             )}
             {movie.otherRating != null && (
               <span className={styles.other}>
-                {movie.otherRatingSource ?? 'Рейтинг'}{' '}
+                {movie.otherRatingSource ?? t('movie.otherRating')}{' '}
                 {movie.otherRating.toFixed(1)}
               </span>
             )}
@@ -91,12 +93,12 @@ export const MovieRoute = () => {
           )}
 
           <section className={styles.block}>
-            <h2>О фильме</h2>
+            <h2>{t('movie.about')}</h2>
             <p>{movie.description}</p>
           </section>
 
           <section className={styles.block}>
-            <h2>Моя рецензия</h2>
+            <h2>{t('movie.review')}</h2>
             <p>{movie.review}</p>
           </section>
         </div>

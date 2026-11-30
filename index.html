@@ -1,18 +1,28 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <script>
-      // Выставляем тему до отрисовки — чтобы не мигало. По умолчанию тёмная.
+      // Выставляем тему и язык до отрисовки — чтобы не мигало.
+      // По умолчанию тёмная тема и английский язык.
       (function () {
         try {
           var t = localStorage.getItem('theme');
           document.documentElement.setAttribute(
             'data-theme',
-            t === 'light' ? 'light' : 'dark',
+            t === 'light' ? 'light' : 'dark'
           );
         } catch (e) {
           document.documentElement.setAttribute('data-theme', 'dark');
+        }
+        try {
+          var l = localStorage.getItem('locale');
+          document.documentElement.setAttribute(
+            'lang',
+            l === 'ru' ? 'ru' : 'en'
+          );
+        } catch (e) {
+          document.documentElement.setAttribute('lang', 'en');
         }
       })();
     </script>
@@ -24,7 +34,8 @@
       href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap"
       rel="stylesheet"
     />
-    <title>что посмотреть — кино не для всех</title>
+    <!-- Заголовок для основного языка; I18nProvider обновит его при смене. -->
+    <title>what to see — cinema not for everyone</title>
   </head>
 
   <body>

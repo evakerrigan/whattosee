@@ -1,4 +1,5 @@
 import { Link, NavLink, Outlet } from 'react-router-dom';
+import { LanguageToggle, useTranslation } from '@/components/i18n';
 import { ThemeToggle } from '@/components/theme';
 import styles from './app-layout.module.scss';
 
@@ -6,25 +7,30 @@ const navLinkClass = ({ isActive }: { isActive: boolean }) =>
   isActive ? `${styles.navLink} ${styles.navLinkActive}` : styles.navLink;
 
 export const AppLayout = () => {
+  const { t } = useTranslation();
+
   return (
     <div className={styles.appLayout}>
       <header className={styles.header}>
         <div className={styles.header__inner}>
           <Link to="/" className={styles.brand}>
-            <span className={styles.brand__title}>что посмотреть</span>
-            <span className={styles.brand__tagline}>кино не для всех</span>
+            <span className={styles.brand__title}>{t('brand.title')}</span>
+            <span className={styles.brand__tagline}>{t('brand.tagline')}</span>
           </Link>
 
           <nav className={styles.nav}>
             <NavLink to="/movies" className={navLinkClass}>
-              Каталог
+              {t('nav.catalog')}
             </NavLink>
             <NavLink to="/healing" className={navLinkClass}>
-              Лечебник
+              {t('nav.healing')}
             </NavLink>
           </nav>
 
-          <ThemeToggle />
+          <div className={styles.actions}>
+            <LanguageToggle />
+            <ThemeToggle />
+          </div>
         </div>
       </header>
 

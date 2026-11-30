@@ -12,47 +12,61 @@ const prisma = new PrismaClient({
 
 // --- Справочники ---------------------------------------------------------
 
+// Локализация: name/title/description — английский (основной язык),
+// *Ru — русский.
+
 const genres = [
-  { slug: 'drama', name: 'Драма' },
-  { slug: 'melodrama', name: 'Мелодрама' },
-  { slug: 'comedy', name: 'Комедия' },
-  { slug: 'sci-fi', name: 'Фантастика' },
-  { slug: 'thriller', name: 'Триллер' },
-  { slug: 'arthouse', name: 'Артхаус' },
-  { slug: 'fantasy', name: 'Фэнтези' },
-  { slug: 'history', name: 'Историческое' },
-  { slug: 'horror', name: 'Ужасы' },
+  { slug: 'drama', name: 'Drama', nameRu: 'Драма' },
+  { slug: 'melodrama', name: 'Melodrama', nameRu: 'Мелодрама' },
+  { slug: 'comedy', name: 'Comedy', nameRu: 'Комедия' },
+  { slug: 'sci-fi', name: 'Sci-Fi', nameRu: 'Фантастика' },
+  { slug: 'thriller', name: 'Thriller', nameRu: 'Триллер' },
+  { slug: 'arthouse', name: 'Arthouse', nameRu: 'Артхаус' },
+  { slug: 'fantasy', name: 'Fantasy', nameRu: 'Фэнтези' },
+  { slug: 'history', name: 'Historical', nameRu: 'Историческое' },
+  { slug: 'horror', name: 'Horror', nameRu: 'Ужасы' },
 ];
 
 const countries = [
-  { slug: 'sweden', name: 'Швеция' },
-  { slug: 'usa', name: 'США' },
-  { slug: 'korea', name: 'Корея' },
-  { slug: 'uk', name: 'Великобритания' },
-  { slug: 'czech', name: 'Чехия' },
+  { slug: 'sweden', name: 'Sweden', nameRu: 'Швеция' },
+  { slug: 'usa', name: 'USA', nameRu: 'США' },
+  { slug: 'korea', name: 'South Korea', nameRu: 'Корея' },
+  { slug: 'uk', name: 'United Kingdom', nameRu: 'Великобритания' },
+  { slug: 'czech', name: 'Czechia', nameRu: 'Чехия' },
 ];
 
 const healings = [
   {
     slug: 'mother',
-    title: 'Лечит отношения с мамой',
-    description: 'Разобраться с материнской фигурой, обидами и близостью.',
+    title: 'Heals your relationship with your mother',
+    titleRu: 'Лечит отношения с мамой',
+    description:
+      'Working through the mother figure, old grievances and closeness.',
+    descriptionRu: 'Разобраться с материнской фигурой, обидами и близостью.',
   },
   {
     slug: 'family',
-    title: 'Лечит семейные отношения',
+    title: 'Heals family relationships',
+    titleRu: 'Лечит семейные отношения',
     description:
+      'About marriage, drifting apart and what happens behind closed doors.',
+    descriptionRu:
       'Про брак, отдаление и то, что происходит за закрытыми дверями.',
   },
   {
     slug: 'betrayal',
-    title: 'Помогает пережить измену',
-    description: 'Когда предали или предал — честно и без утешительной лжи.',
+    title: 'Helps you survive infidelity',
+    titleRu: 'Помогает пережить измену',
+    description:
+      'When you were betrayed — or did the betraying. Honest, with no comforting lies.',
+    descriptionRu: 'Когда предали или предал — честно и без утешительной лжи.',
   },
   {
     slug: 'aftertaste',
-    title: 'Для хорошего послевкусия',
-    description: 'Просто лечит: тёплое, красивое, с долгим послевкусием.',
+    title: 'For a good aftertaste',
+    titleRu: 'Для хорошего послевкусия',
+    description: 'Simply healing: warm, beautiful, with a long afterglow.',
+    descriptionRu: 'Просто лечит: тёплое, красивое, с долгим послевкусием.',
   },
 ];
 
@@ -62,6 +76,7 @@ const healings = [
 
 type SeedMovie = {
   title: string;
+  titleRu: string;
   originalTitle?: string;
   year?: number;
   imdbRating?: number;
@@ -69,12 +84,15 @@ type SeedMovie = {
   genreSlugs: string[];
   healingSlugs?: string[];
   description: string;
+  descriptionRu: string;
   review: string;
+  reviewRu: string;
 };
 
 const movies: SeedMovie[] = [
   {
-    title: 'Осенняя соната',
+    title: 'Autumn Sonata',
+    titleRu: 'Осенняя соната',
     originalTitle: 'Höstsonaten',
     year: 1978,
     imdbRating: 8.1,
@@ -82,12 +100,17 @@ const movies: SeedMovie[] = [
     genreSlugs: ['drama'],
     healingSlugs: ['mother'],
     description:
+      'A concert pianist visits her daughter after seven years — and a single night cracks open everything left unsaid between mother and child. Bergman and two Ingrids at their peak.',
+    descriptionRu:
       'Пианистка приезжает к дочери спустя семь лет — и одна ночь вскрывает всё невысказанное между матерью и ребёнком. Бергман и две Ингрид на пике.',
     review:
+      'Heals your relationship with your mother. Watch it when you need to call things by their real names.',
+    reviewRu:
       'Лечит отношения с мамой. Смотреть, когда нужно назвать вещи своими именами.',
   },
   {
-    title: 'Сцены из супружеской жизни',
+    title: 'Scenes from a Marriage',
+    titleRu: 'Сцены из супружеской жизни',
     originalTitle: 'Scener ur ett äktenskap',
     year: 1974,
     imdbRating: 8.4,
@@ -95,45 +118,63 @@ const movies: SeedMovie[] = [
     genreSlugs: ['drama'],
     healingSlugs: ['family'],
     description:
+      'The anatomy of one marriage: from a comfortable façade to divorce and whatever is left afterwards. Bergman takes intimacy apart molecule by molecule.',
+    descriptionRu:
       'Анатомия одного брака: от благополучного фасада до развода и того, что остаётся после. Бергман разбирает близость на молекулы.',
-    review: 'Лечит семейные отношения — показывает их без анестезии.',
+    review: 'Heals family relationships — it shows them without anaesthetic.',
+    reviewRu: 'Лечит семейные отношения — показывает их без анестезии.',
   },
   {
-    title: 'Идиократия',
+    title: 'Idiocracy',
+    titleRu: 'Идиократия',
     originalTitle: 'Idiocracy',
     year: 2006,
     imdbRating: 6.6,
     countrySlug: 'usa',
     genreSlugs: ['comedy', 'sci-fi'],
     description:
+      'An average American falls asleep in a military experiment and wakes up 500 years later in a world dumbed down past the limit. Satire that ages frighteningly well.',
+    descriptionRu:
       'Средний американец засыпает в военном эксперименте и просыпается через 500 лет — в мире, отупевшем до предела. Сатира, которая стареет пугающе хорошо.',
-    review: 'Комедия, которая с годами всё меньше похожа на фантастику.',
+    review:
+      'A comedy that looks less and less like science fiction every year.',
+    reviewRu: 'Комедия, которая с годами всё меньше похожа на фантастику.',
   },
   {
-    title: 'Алхимия душ',
+    title: 'Alchemy of Souls',
+    titleRu: 'Алхимия душ',
     originalTitle: '환혼 (Alchemy of Souls)',
     year: 2022,
     imdbRating: 8.6,
     countrySlug: 'korea',
     genreSlugs: ['melodrama', 'fantasy'],
     description:
+      'A mighty soul trapped in the body of a blind servant, a mage without power, and the forbidden magic of soul-shifting. A fairy tale about fate and love.',
+    descriptionRu:
       'Могущественная душа в теле слепой служанки, маг без силы и запретная магия перемещения душ. Сказка о судьбе и любви.',
-    review:
+    review: 'The best Korean fairy tale. A melodrama you fall into head first.',
+    reviewRu:
       'Лучшая корейская сказка. Мелодрама, в которую проваливаешься с головой.',
   },
   {
-    title: 'Олдбой',
+    title: 'Oldboy',
+    titleRu: 'Олдбой',
     originalTitle: '올드보이 (Oldeuboi)',
     year: 2003,
     imdbRating: 8.3,
     countrySlug: 'korea',
     genreSlugs: ['thriller', 'drama'],
     description:
+      'A man is held captive for 15 years with no explanation, then released and given 5 days to find the one responsible. Park Chan-wook on revenge that devours the avenger.',
+    descriptionRu:
       'Человека держат в плену 15 лет без объяснений, а потом отпускают и дают 5 дней найти виновного. Пак Чхан-ук о мести, которая пожирает мстящего.',
-    review: 'Корея о мести. Не отпускает и бьёт под дых финалом.',
+    review:
+      'Korea on revenge. It never lets go, and the ending hits you in the gut.',
+    reviewRu: 'Корея о мести. Не отпускает и бьёт под дых финалом.',
   },
   {
-    title: 'Орландо',
+    title: 'Orlando',
+    titleRu: 'Орландо',
     originalTitle: 'Orlando',
     year: 1992,
     imdbRating: 7.2,
@@ -141,11 +182,15 @@ const movies: SeedMovie[] = [
     genreSlugs: ['drama', 'history'],
     healingSlugs: ['aftertaste'],
     description:
+      'A young nobleman ordered by the queen not to grow old lives for 400 years — and one morning wakes up a woman. A free adaptation of Woolf with Tilda Swinton.',
+    descriptionRu:
       'Молодой дворянин, которому королева велела не стареть, проживает 400 лет — и однажды просыпается женщиной. Свободная экранизация Вулф с Тильдой Суинтон.',
-    review: 'Просто лечит. Хорошее послевкусие, к которому возвращаешься.',
+    review: 'Simply healing. A good aftertaste you keep coming back to.',
+    reviewRu: 'Просто лечит. Хорошее послевкусие, к которому возвращаешься.',
   },
   {
-    title: 'Близость',
+    title: 'Closer',
+    titleRu: 'Близость',
     originalTitle: 'Closer',
     year: 2004,
     imdbRating: 7.2,
@@ -153,30 +198,42 @@ const movies: SeedMovie[] = [
     genreSlugs: ['drama', 'melodrama'],
     healingSlugs: ['betrayal'],
     description:
+      'Four people in London meet, pair off and betray each other in circles. Conversations about infidelity turned inside out to the most honest and cruel truth.',
+    descriptionRu:
       'Четверо в Лондоне встречаются, сходятся и предают друг друга по кругу. Разговоры об измене, вывернутые до самой честной и жестокой правды.',
-    review: 'Фильм об изменах. Смотреть, когда готова к неудобной честности.',
+    review:
+      'A film about infidelity. Watch it when you are ready for uncomfortable honesty.',
+    reviewRu: 'Фильм об изменах. Смотреть, когда готова к неудобной честности.',
   },
   {
-    title: 'Лобстер',
+    title: 'The Lobster',
+    titleRu: 'Лобстер',
     originalTitle: 'The Lobster',
     year: 2015,
     imdbRating: 7.1,
     countrySlug: 'uk',
     genreSlugs: ['arthouse', 'sci-fi', 'drama'],
     description:
+      'In a world where single people get 45 days to find a partner or be turned into an animal, the hero picks what he will become. Lanthimos, absurdity and cold tenderness.',
+    descriptionRu:
       'В мире, где одиноким даётся 45 дней найти пару или превратиться в животное, герой выбирает, кем станет. Лантимос, абсурд и холодная нежность.',
-    review: 'Фильм не для всех. Артхаус, который либо твой, либо нет.',
+    review: 'Not for everyone. Arthouse that is either yours or it is not.',
+    reviewRu: 'Фильм не для всех. Артхаус, который либо твой, либо нет.',
   },
   {
-    title: 'Полено',
+    title: 'Little Otik',
+    titleRu: 'Полено',
     originalTitle: 'Otesánek',
     year: 2000,
     imdbRating: 7.1,
     countrySlug: 'czech',
     genreSlugs: ['arthouse', 'horror', 'fantasy'],
     description:
+      'A childless couple "adopts" a tree stump shaped like a baby — and it comes alive with an insatiable appetite. Švankmajer turns a Czech folk tale into anxious grotesque.',
+    descriptionRu:
       'Бездетная пара «усыновляет» корягу в форме младенца — и она оживает с ненасытным аппетитом. Шванкмайер превращает чешскую сказку в тревожный гротеск.',
-    review: 'Фильм не для всех. Артхаус на любителя чешского сюрреализма.',
+    review: 'Not for everyone. Arthouse for lovers of Czech surrealism.',
+    reviewRu: 'Фильм не для всех. Артхаус на любителя чешского сюрреализма.',
   },
 ];
 
@@ -213,12 +270,15 @@ async function main() {
     await prisma.movie.create({
       data: {
         title: m.title,
+        titleRu: m.titleRu,
         originalTitle: m.originalTitle,
         year: m.year,
         imdbRating: m.imdbRating,
-        otherRatingSource: 'Кинопоиск',
+        otherRatingSource: 'Kinopoisk',
         description: m.description,
+        descriptionRu: m.descriptionRu,
         review: m.review,
+        reviewRu: m.reviewRu,
         ...(m.countrySlug
           ? { country: { connect: { slug: m.countrySlug } } }
           : {}),

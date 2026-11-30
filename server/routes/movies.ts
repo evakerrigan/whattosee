@@ -2,6 +2,12 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { prisma } from '../lib/prisma.js';
 import { asyncHandler } from '../lib/async-handler.js';
+import {
+  localizeMovieCard,
+  movieCardSelect,
+  parseLocale,
+  pickLocale,
+} from '../lib/localize.js';
 
 const router = Router();
 
@@ -11,25 +17,12 @@ const listQuerySchema = z.object({
   healing: z.string().min(1).optional(),
 });
 
-// Поля для карточки в списке (без тяжёлых description/review).
-const cardSelect = {
-  id: true,
-  title: true,
-  originalTitle: true,
-  year: true,
-  posterUrl: true,
-  imdbRating: true,
-  otherRating: true,
-  otherRatingSource: true,
-  country: { select: { slug: true, name: true } },
-  genres: { select: { slug: true, name: true } },
-} as const;
-
-// GET /api/movies?genre=&country=&healing=
+// GET /api/movies?genre=&country=&healing=&lang=
 router.get(
   '/',
   asyncHandler(async (req, res) => {
     const q = listQuerySchema.parse(req.query);
+    const locale = parseLocale(req.query);
 
     const movies = await prisma.movie.findMany({
       where: {
@@ -37,11 +30,11 @@ router.get(
         ...(q.country ? { country: { slug: q.country } } : {}),
         ...(q.healing ? { healings: { some: { slug: q.healing } } } : {}),
       },
-      select: cardSelect,
+      select: movieCardSelect,
       orderBy: { createdAt: 'desc' },
     });
 
-    res.json(movies);
+    res.json(movies.map((movie) => localizeMovieCard(movie, locale)));
   })
 );
 
@@ -49,22 +42,37 @@ router.get(
 router.get(
   '/:id',
   asyncHandler(async (req, res) => {
+    const locale = parseLocale(req.query);
+
     const movie = await prisma.movie.findUnique({
       where: { id: req.params.id },
       select: {
-        ...cardSelect,
+        ...movieCardSelect,
         description: true,
+        descriptionRu: true,
         review: true,
-        healings: { select: { slug: true, title: true } },
+        reviewRu: true,
+        healings: { select: { slug: true, title: true, titleRu: true } },
       },
     });
 
     if (!movie) {
-      res.status(404).json({ error: 'Фильм не найден' });
+      res.status(404).json({ error: 'Movie not found' });
       return;
     }
 
-    res.json(movie);
+    const { description, descriptionRu, review, reviewRu, healings, ...card } =
+      movie;
+
+    res.json({
+      ...localizeMovieCard(card, locale),
+      description: pickLocale(description, descriptionRu, locale),
+      review: pickLocale(review, reviewRu, locale),
+      healings: healings.map(({ slug, title, titleRu }) => ({
+        slug,
+        title: pickLocale(title, titleRu, locale),
+      })),
+    });
   })
 );
 

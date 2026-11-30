@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ErrorBoundary } from '@/components/errors/error-boundary';
+import { I18nProvider } from '@/components/i18n';
 import { ThemeProvider } from '@/components/theme';
 
 type AppProviderProps = {
@@ -8,8 +9,8 @@ type AppProviderProps = {
 };
 
 /**
- * Wraps the app with all global providers: error handling, theme, and the
- * TanStack Query data-fetching client.
+ * Wraps the app with all global providers: error handling, language, theme,
+ * and the TanStack Query data-fetching client.
  */
 export const AppProvider = ({ children }: AppProviderProps) => {
   const [queryClient] = useState(
@@ -27,11 +28,13 @@ export const AppProvider = ({ children }: AppProviderProps) => {
 
   return (
     <ErrorBoundary>
-      <ThemeProvider>
-        <QueryClientProvider client={queryClient}>
-          {children}
-        </QueryClientProvider>
-      </ThemeProvider>
+      <I18nProvider>
+        <ThemeProvider>
+          <QueryClientProvider client={queryClient}>
+            {children}
+          </QueryClientProvider>
+        </ThemeProvider>
+      </I18nProvider>
     </ErrorBoundary>
   );
 };

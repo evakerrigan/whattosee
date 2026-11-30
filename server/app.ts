@@ -32,11 +32,11 @@ const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
   if (err instanceof ZodError) {
     res
       .status(400)
-      .json({ error: 'Некорректные параметры запроса', issues: err.issues });
+      .json({ error: 'Invalid request parameters', issues: err.issues });
     return;
   }
   console.error(err);
-  res.status(500).json({ error: 'Внутренняя ошибка сервера' });
+  res.status(500).json({ error: 'Internal server error' });
 };
 app.use(errorHandler);
 

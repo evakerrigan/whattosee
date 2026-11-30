@@ -1,0 +1,68 @@
+import { plural } from './plural-forms';
+import type { Dictionary } from './index';
+
+// Тип Dictionary требует все ключи из en.ts — забытый перевод не соберётся.
+export const ru: Dictionary = {
+  'meta.title': 'что посмотреть — кино не для всех',
+
+  'brand.title': 'что посмотреть',
+  'brand.tagline': 'кино не для всех',
+
+  'nav.catalog': 'Каталог',
+  'nav.healing': 'Лечебник',
+
+  'theme.switchToLight': 'Включить светлую тему',
+  'theme.switchToDark': 'Включить тёмную тему',
+  'theme.light': 'Светлая тема',
+  'theme.dark': 'Тёмная тема',
+
+  'language.switchTo': 'Переключить на {language}',
+  'language.name.en': 'English',
+  'language.name.ru': 'Русский',
+
+  'common.loading': 'Загрузка…',
+
+  'home.hero.kicker': 'кино не для всех',
+  'home.hero.title': 'Особенные фильмы, проверенные лично',
+  'home.hero.lead':
+    'Непопсовая авторская подборка. Никакого мейнстрима — только то, что оставляет след и просит пересмотра.',
+  'home.hero.catalog': 'Смотреть каталог',
+  'home.hero.healing': 'Лечебник',
+  'home.featured.title': 'Из подборки',
+  'home.featured.more': 'весь каталог →',
+  'home.healingTeaser.title': 'Кино как терапия',
+  'home.healingTeaser.more': 'весь лечебник →',
+
+  'movies.title': 'Каталог',
+  'movies.subtitle': 'Непопсовая подборка, проверенная лично.',
+  'movies.error': 'Не удалось загрузить фильмы.',
+  'movies.empty': 'Ничего не найдено — попробуй сбросить фильтры.',
+  'movies.filters.allGenres': 'Все жанры',
+  'movies.filters.allCountries': 'Все страны',
+  'movies.filters.reset': 'Сбросить',
+
+  'movie.notFound': 'Фильм не найден.',
+  'movie.back': '← В каталог',
+  'movie.otherRating': 'Рейтинг',
+  'movie.about': 'О фильме',
+  'movie.review': 'Моя рецензия',
+
+  'healing.title': 'Лечебник',
+  'healing.subtitle': 'Кино как терапия: выбери, что нужно вылечить.',
+  'healing.error': 'Не удалось загрузить.',
+  'healing.notFound': 'Категория не найдена.',
+  'healing.backToAll': '← Все категории',
+  'healing.back': '← Лечебник',
+  'healing.empty': 'Пока пусто.',
+  'healing.movieCount': plural({
+    one: '{count} фильм',
+    few: '{count} фильма',
+    many: '{count} фильмов',
+    other: '{count} фильма',
+  }),
+
+  'notFound.subtitle': 'Страница не найдена',
+  'notFound.description':
+    'Извините, страницы, которую вы ищете, не существует или она была перемещена.',
+  'notFound.back': 'На главную',
+};

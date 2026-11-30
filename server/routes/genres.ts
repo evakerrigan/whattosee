@@ -1,22 +1,26 @@
 import { Router } from 'express';
 import { prisma } from '../lib/prisma.js';
 import { asyncHandler } from '../lib/async-handler.js';
+import { localizeNamed, namedSelect, parseLocale } from '../lib/localize.js';
 
 const router = Router();
 
-// GET /api/genres — жанры со счётчиком фильмов (для селекта фильтров).
+// GET /api/genres?lang= — жанры со счётчиком фильмов (для селекта фильтров).
 router.get(
   '/',
-  asyncHandler(async (_req, res) => {
+  asyncHandler(async (req, res) => {
+    const locale = parseLocale(req.query);
+
     const genres = await prisma.genre.findMany({
       select: {
-        slug: true,
-        name: true,
+        ...namedSelect,
         _count: { select: { movies: true } },
       },
-      orderBy: { name: 'asc' },
+      // Сортируем по тому языку, который увидит пользователь.
+      orderBy: locale === 'ru' ? { nameRu: 'asc' } : { name: 'asc' },
     });
-    res.json(genres);
+
+    res.json(genres.map((genre) => localizeNamed(genre, locale)));
   })
 );
 

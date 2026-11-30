@@ -63,6 +63,12 @@
   }
 }
 
+.actions {
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+}
+
 .navLinkActive {
   color: var(--color-accent);
 

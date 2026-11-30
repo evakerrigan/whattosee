@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
+import { useTranslation } from '@/components/i18n';
 import type { HealingSummary } from '@/types/movie';
-import { plural } from '@/utils/plural';
 import styles from './healing-card.module.scss';
 
 type HealingCardProps = {
@@ -8,6 +8,7 @@ type HealingCardProps = {
 };
 
 export const HealingCard = ({ healing }: HealingCardProps) => {
+  const { tCount } = useTranslation();
   const count = healing._count.movies;
 
   return (
@@ -17,7 +18,7 @@ export const HealingCard = ({ healing }: HealingCardProps) => {
         <p className={styles.description}>{healing.description}</p>
       )}
       <span className={styles.count}>
-        {count} {plural(count, ['фильм', 'фильма', 'фильмов'])}
+        {tCount('healing.movieCount', count)}
       </span>
     </Link>
   );

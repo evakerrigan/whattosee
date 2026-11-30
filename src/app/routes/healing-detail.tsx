@@ -1,22 +1,24 @@
 import { Link, useParams } from 'react-router-dom';
+import { useTranslation } from '@/components/i18n';
 import { useHealing } from '@/features/healing';
 import { MovieGrid } from '@/features/movies';
 import styles from './healing-detail.module.scss';
 
 export const HealingDetailRoute = () => {
+  const { t } = useTranslation();
   const { slug = '' } = useParams();
   const { data: healing, isLoading, isError } = useHealing(slug);
 
   if (isLoading) {
-    return <p className={styles.status}>Загрузка…</p>;
+    return <p className={styles.status}>{t('common.loading')}</p>;
   }
 
   if (isError || !healing) {
     return (
       <div className={styles.status}>
-        <p>Категория не найдена.</p>
+        <p>{t('healing.notFound')}</p>
         <Link to="/healing" className={styles.back}>
-          ← Все категории
+          {t('healing.backToAll')}
         </Link>
       </div>
     );
@@ -25,7 +27,7 @@ export const HealingDetailRoute = () => {
   return (
     <div>
       <Link to="/healing" className={styles.back}>
-        ← Лечебник
+        {t('healing.back')}
       </Link>
 
       <header className={styles.head}>
@@ -36,7 +38,7 @@ export const HealingDetailRoute = () => {
       {healing.movies.length > 0 ? (
         <MovieGrid movies={healing.movies} />
       ) : (
-        <p className={styles.status}>Пока пусто.</p>
+        <p className={styles.status}>{t('healing.empty')}</p>
       )}
     </div>
   );

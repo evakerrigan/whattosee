@@ -1,4 +1,5 @@
 import { useSearchParams } from 'react-router-dom';
+import { useTranslation } from '@/components/i18n';
 import {
   MovieFilters,
   MovieGrid,
@@ -8,6 +9,7 @@ import {
 import styles from './movies.module.scss';
 
 export const MoviesRoute = () => {
+  const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
   const genre = searchParams.get('genre') ?? undefined;
   const country = searchParams.get('country') ?? undefined;
@@ -24,18 +26,16 @@ export const MoviesRoute = () => {
   return (
     <div>
       <header className={styles.head}>
-        <h1>Каталог</h1>
-        <p>Непопсовая подборка, проверенная лично.</p>
+        <h1>{t('movies.title')}</h1>
+        <p>{t('movies.subtitle')}</p>
       </header>
 
       <MovieFilters value={{ genre, country }} onChange={handleChange} />
 
-      {isLoading && <p className={styles.status}>Загрузка…</p>}
-      {isError && <p className={styles.status}>Не удалось загрузить фильмы.</p>}
+      {isLoading && <p className={styles.status}>{t('common.loading')}</p>}
+      {isError && <p className={styles.status}>{t('movies.error')}</p>}
       {movies && movies.length === 0 && (
-        <p className={styles.status}>
-          Ничего не найдено — попробуй сбросить фильтры.
-        </p>
+        <p className={styles.status}>{t('movies.empty')}</p>
       )}
       {movies && movies.length > 0 && <MovieGrid movies={movies} />}
     </div>

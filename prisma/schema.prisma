@@ -14,19 +14,23 @@ datasource db {
 }
 
 /// Фильм — карточка подборки.
+/// Локализация: базовое поле — английский (основной язык), *Ru — русский.
 model Movie {
   id            String  @id @default(cuid())
   title         String
-  originalTitle String?
+  titleRu       String
+  originalTitle String? // язык оригинала — не переводится
   year          Int?
   posterUrl     String?
 
   imdbRating        Float?
   otherRating       Float?
-  otherRatingSource String? // напр. "Кинопоиск", "Letterboxd"
+  otherRatingSource String? // напр. "Kinopoisk", "Letterboxd"
 
-  description String // описание фильма
-  review      String // моя рецензия
+  description   String // описание фильма
+  descriptionRu String
+  review        String // моя рецензия
+  reviewRu      String
 
   // Страна производства (для v1 — одна; совместные постановки упростим).
   country   Country? @relation(fields: [countryId], references: [id])
@@ -46,6 +50,7 @@ model Genre {
   id     String  @id @default(cuid())
   slug   String  @unique
   name   String
+  nameRu String
   movies Movie[] @relation("MovieGenres")
 }
 
@@ -54,14 +59,17 @@ model Country {
   id     String  @id @default(cuid())
   slug   String  @unique
   name   String
+  nameRu String
   movies Movie[]
 }
 
 /// «Лечебная» категория: фильм лечит что-то (отношения с мамой, мотивацию, …).
 model Healing {
-  id          String  @id @default(cuid())
-  slug        String  @unique
-  title       String // «Лечит отношения с мамой»
-  description String?
-  movies      Movie[] @relation("MovieHealings")
+  id            String  @id @default(cuid())
+  slug          String  @unique
+  title         String // «Лечит отношения с мамой»
+  titleRu       String
+  description   String?
+  descriptionRu String?
+  movies        Movie[] @relation("MovieHealings")
 }
