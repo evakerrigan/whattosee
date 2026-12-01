@@ -68,8 +68,7 @@ export const en = {
   }),
 
   'womensClub.title': 'Women’s Club',
-  'womensClub.subtitle':
-    'Discussions, watch parties, and films to talk about together.',
+  'womensClub.subtitle': 'Lots of love and romance',
   'womensClub.error': 'Could not load the films.',
   'womensClub.soon':
     'This section is coming soon — we are preparing the first selections and club meetings.',

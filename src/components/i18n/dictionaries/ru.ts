@@ -69,8 +69,7 @@ export const ru: Dictionary = {
   }),
 
   'womensClub.title': 'Женский клуб',
-  'womensClub.subtitle':
-    'Обсуждения, совместные просмотры и фильмы, о которых хочется говорить вместе.',
+  'womensClub.subtitle': 'Много любви и романтики',
   'womensClub.error': 'Не удалось загрузить фильмы.',
   'womensClub.soon':
     'Раздел скоро появится — готовим первые подборки и встречи клуба.',
