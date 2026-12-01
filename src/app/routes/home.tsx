@@ -9,8 +9,8 @@ export const HomeRoute = () => {
   const { data: movies } = useMovies({ notForEveryone: true });
   const { data: healings } = useHealings();
 
-  const featured = movies?.slice(0, 6);
-  const healingTeaser = healings?.slice(0, 3);
+  const featured = movies;
+  const healingTeaser = healings;
 
   return (
     <div>
@@ -45,6 +45,9 @@ export const HomeRoute = () => {
             className={`${styles.btn} ${styles.btnGhost}`}
           >
             {t('home.hero.sciFi')}
+          </Link>
+          <Link to="/it" className={`${styles.btn} ${styles.btnGhost}`}>
+            {t('home.hero.it')}
           </Link>
         </div>
       </section>

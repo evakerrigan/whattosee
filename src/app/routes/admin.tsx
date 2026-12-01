@@ -36,6 +36,7 @@ interface MovieFormState {
   isWomensClub: boolean;
   isBestDramas: boolean;
   isNotForEveryone: boolean;
+  isIt: boolean;
 }
 
 const SCI_FI_GENRE: AdminGenreInput = {
@@ -63,6 +64,7 @@ const emptyForm: MovieFormState = {
   isWomensClub: false,
   isBestDramas: false,
   isNotForEveryone: false,
+  isIt: false,
 };
 
 export const AdminRoute = () => {
@@ -240,6 +242,7 @@ export const AdminRoute = () => {
       isWomensClub: form.isWomensClub,
       isBestDramas: form.isBestDramas,
       isNotForEveryone: form.isNotForEveryone,
+      isIt: form.isIt,
     };
 
     if (editingId) {
@@ -280,6 +283,7 @@ export const AdminRoute = () => {
       isWomensClub: m.isWomensClub,
       isBestDramas: m.isBestDramas,
       isNotForEveryone: m.isNotForEveryone,
+      isIt: m.isIt,
     });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -630,6 +634,14 @@ export const AdminRoute = () => {
                 }
               />
               Фантастика
+            </label>
+            <label className={styles.chipLabel}>
+              <input
+                type="checkbox"
+                checked={form.isIt}
+                onChange={(e) => setForm({ ...form, isIt: e.target.checked })}
+              />
+              IT
             </label>
           </div>
         </div>

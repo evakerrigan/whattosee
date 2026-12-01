@@ -35,6 +35,7 @@ export const en = {
   'home.hero.womensClub': 'Women’s Club',
   'home.hero.bestDramas': 'Best Dramas',
   'home.hero.sciFi': 'Sci-Fi',
+  'home.hero.it': 'IT',
   'home.featured.title': 'Cinema not for everyone',
   'home.featured.more': 'see all →',
   'home.healingTeaser.title': 'Cinema as therapy',
@@ -84,6 +85,12 @@ export const en = {
     'Arthouse, bold, and unconventional films that stay with you.',
   'notForEveryone.error': 'Could not load the films.',
   'notForEveryone.empty': 'Nothing here yet — first films are coming soon.',
+
+  'it.title': 'IT',
+  'it.subtitle':
+    'Films and series about programmers, startups, hackers, and tech.',
+  'it.error': 'Could not load the films.',
+  'it.empty': 'Nothing here yet — first films are coming soon.',
 
   'notFound.subtitle': 'Page not found',
   'notFound.description':

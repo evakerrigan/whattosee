@@ -34,6 +34,7 @@ export const ru: Dictionary = {
   'home.hero.womensClub': 'Женский клуб',
   'home.hero.bestDramas': 'Лучшие дорамы',
   'home.hero.sciFi': 'Фантастика',
+  'home.hero.it': 'IT',
   'home.featured.title': 'Кино не для всех',
   'home.featured.more': 'весь раздел →',
   'home.healingTeaser.title': 'Кино как терапия',
@@ -85,6 +86,12 @@ export const ru: Dictionary = {
     'Артхаус, смелые и нестандартные фильмы, которые остаются с вами надолго.',
   'notForEveryone.error': 'Не удалось загрузить подборку.',
   'notForEveryone.empty': 'Пока здесь пусто — скоро добавим первые фильмы.',
+
+  'it.title': 'IT',
+  'it.subtitle':
+    'Фильмы и сериалы про программистов, стартапы, хакеров и технологии.',
+  'it.error': 'Не удалось загрузить подборку.',
+  'it.empty': 'Пока здесь пусто — скоро добавим первые фильмы.',
 
   'notFound.subtitle': 'Страница не найдена',
   'notFound.description':

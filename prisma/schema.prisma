@@ -41,6 +41,7 @@ model Movie {
   isWomensClub     Boolean   @default(false)
   isBestDramas     Boolean   @default(false)
   isNotForEveryone Boolean   @default(false)
+  isIt             Boolean   @default(false)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

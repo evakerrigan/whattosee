@@ -8,6 +8,7 @@ import { HealingDetailRoute } from './routes/healing-detail';
 import { WomensClubRoute } from './routes/womens-club';
 import { BestDramasRoute } from './routes/best-dramas';
 import { NotForEveryoneRoute } from './routes/not-for-everyone';
+import { ItRoute } from './routes/it';
 import { AdminRoute } from './routes/admin';
 import { NotFoundRoute } from './routes/not-found';
 
@@ -24,6 +25,7 @@ export const router = createBrowserRouter([
       { path: 'womens-club', element: <WomensClubRoute /> },
       { path: 'best-dramas', element: <BestDramasRoute /> },
       { path: 'not-for-everyone', element: <NotForEveryoneRoute /> },
+      { path: 'it', element: <ItRoute /> },
       { path: 'admin', element: <AdminRoute /> },
       { path: '*', element: <NotFoundRoute /> },
     ],
