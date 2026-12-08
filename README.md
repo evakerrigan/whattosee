@@ -21,15 +21,26 @@ npm run dev      # запуск dev-сервера на http://localhost:5173
 
 ### Скрипты
 
-| Команда                | Описание                                    |
-| ---------------------- | ------------------------------------------- |
-| `npm run dev`          | Запустить dev-сервер Vite                   |
-| `npm run build`        | Проверка типов (`tsc -b`) и продакшн-сборка |
-| `npm run preview`      | Локальный просмотр продакшн-сборки          |
-| `npm run lint`         | Запустить ESLint                            |
-| `npm run lint:fix`     | ESLint с автоисправлением                   |
-| `npm run format`       | Отформатировать код через Prettier          |
-| `npm run format:check` | Проверить форматирование без изменений      |
+| Команда                    | Описание                                                                              |
+| -------------------------- | ------------------------------------------------------------------------------------- |
+| `npm run dev`              | Запустить dev-сервер Vite                                                             |
+| `npm run dev:api`          | Запустить API-сервер (`server/index.ts`) в режиме watch                               |
+| `npm run dev:all`          | Запустить одновременно frontend (`dev`) и API-сервер (`dev:api`)                      |
+| `npm run build`            | Проверка типов (`tsc -b`) и продакшн-сборка                                           |
+| `npm run preview`          | Локальный просмотр продакшн-сборки                                                    |
+| `npm run typecheck:server` | Проверка типов TypeScript для серверной части (`server/tsconfig.json`)                |
+| `npm run lint`             | Запустить ESLint                                                                      |
+| `npm run lint:fix`         | ESLint с автоисправлением                                                             |
+| `npm run format`           | Отформатировать код через Prettier                                                    |
+| `npm run format:check`     | Проверить форматирование без изменений                                                |
+| `npm run db:generate`      | Сгенерировать Prisma Client (`prisma generate`)                                       |
+| `npm run db:migrate`       | Создать и применить миграцию БД для разработки (`prisma migrate dev`)                 |
+| `npm run db:deploy`        | Применить миграции БД в продакшне (`prisma migrate deploy`)                           |
+| `npm run db:seed`          | Заполнить БД начальными данными (`prisma/seed.ts`)                                    |
+| `npm run db:enrich`        | Обогатить фильмы в БД метаданными из TMDB/OMDb (`prisma/enrich-movies.ts`, `--force`) |
+| `npm run db:studio`        | Открыть Prisma Studio для просмотра и редактирования БД                               |
+| `postinstall`              | Автоматически генерирует Prisma Client после `npm install`                            |
+| `prepare`                  | Автоматически инициализирует Git-хуки Husky                                           |
 
 ### Переменные окружения
 
