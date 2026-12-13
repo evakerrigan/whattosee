@@ -19,6 +19,9 @@ coverage
 # Сгенерированный клиент Prisma (создаётся `prisma generate` / postinstall)
 /server/generated
 
+# Локальные бэкапы БД
+/prisma/backups
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

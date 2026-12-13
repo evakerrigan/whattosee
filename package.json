@@ -17,6 +17,8 @@
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:seed": "tsx prisma/seed.ts",
+    "db:backup": "tsx prisma/backup.ts",
+    "db:restore": "tsx prisma/restore.ts",
     "db:enrich": "tsx prisma/enrich-movies.ts",
     "db:studio": "prisma studio",
     "postinstall": "prisma generate",

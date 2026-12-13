@@ -37,6 +37,8 @@ npm run dev      # запуск dev-сервера на http://localhost:5173
 | `npm run db:migrate`       | Создать и применить миграцию БД для разработки (`prisma migrate dev`)                 |
 | `npm run db:deploy`        | Применить миграции БД в продакшне (`prisma migrate deploy`)                           |
 | `npm run db:seed`          | Заполнить БД начальными данными (`prisma/seed.ts`)                                    |
+| `npm run db:backup`        | Сохранить локальный JSON-бэкап БД в `prisma/backups/` (`latest.json` и с датой)       |
+| `npm run db:restore`       | Восстановить БД из `prisma/backups/latest.json` (или указанного файла; `--replace`)   |
 | `npm run db:enrich`        | Обогатить фильмы в БД метаданными из TMDB/OMDb (`prisma/enrich-movies.ts`, `--force`) |
 | `npm run db:studio`        | Открыть Prisma Studio для просмотра и редактирования БД                               |
 | `postinstall`              | Автоматически генерирует Prisma Client после `npm install`                            |
