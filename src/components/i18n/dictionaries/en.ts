@@ -47,6 +47,9 @@ export const en = {
   'movies.empty': 'Nothing found — try resetting the filters.',
   'movies.filters.allGenres': 'All genres',
   'movies.filters.allCountries': 'All countries',
+  'movies.filters.allMoods': 'Any mood',
+  'movies.filters.mood.uplifting': 'Uplifting',
+  'movies.filters.mood.heavy': 'Heavy',
   'movies.filters.reset': 'Reset',
 
   'movie.notFound': 'Film not found.',

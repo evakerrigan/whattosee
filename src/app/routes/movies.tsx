@@ -6,20 +6,30 @@ import {
   useMovies,
   type MovieFiltersValue,
 } from '@/features/movies';
+import type { MovieMoodFilter } from '@/types/movie';
 import styles from './movies.module.scss';
+
+const parseMood = (raw: string | null): MovieMoodFilter | undefined =>
+  raw === 'uplifting' || raw === 'heavy' ? raw : undefined;
 
 export const MoviesRoute = () => {
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
   const genre = searchParams.get('genre') ?? undefined;
   const country = searchParams.get('country') ?? undefined;
+  const mood = parseMood(searchParams.get('mood'));
 
-  const { data: movies, isLoading, isError } = useMovies({ genre, country });
+  const {
+    data: movies,
+    isLoading,
+    isError,
+  } = useMovies({ genre, country, mood });
 
   const handleChange = (next: MovieFiltersValue) => {
     const params: Record<string, string> = {};
     if (next.genre) params.genre = next.genre;
     if (next.country) params.country = next.country;
+    if (next.mood) params.mood = next.mood;
     setSearchParams(params);
   };
 
@@ -30,7 +40,7 @@ export const MoviesRoute = () => {
         <p>{t('movies.subtitle')}</p>
       </header>
 
-      <MovieFilters value={{ genre, country }} onChange={handleChange} />
+      <MovieFilters value={{ genre, country, mood }} onChange={handleChange} />
 
       {isLoading && <p className={styles.status}>{t('common.loading')}</p>}
       {isError && <p className={styles.status}>{t('movies.error')}</p>}

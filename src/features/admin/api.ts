@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '@/lib/api-client';
+import type { MovieMood } from '@/types/movie';
 import { movieKeys } from '@/features/movies/api/get-movies';
 import { healingKeys } from '@/features/healing/api/get-healings';
 
@@ -53,6 +54,7 @@ export interface CreateMoviePayload {
   originalTitle?: string | null;
   year?: number | null;
   posterUrl?: string | null;
+  mood?: MovieMood | null;
   imdbRating?: number | null;
   otherRating?: number | null;
   otherRatingSource?: string | null;
@@ -76,6 +78,7 @@ export interface AdminMovieItem {
   originalTitle: string | null;
   year: number | null;
   posterUrl: string | null;
+  mood: MovieMood | null;
   imdbRating: number | null;
   otherRating: number | null;
   otherRatingSource: string | null;

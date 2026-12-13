@@ -1,11 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
 import { useLocale, type Locale } from '@/components/i18n';
 import { apiClient } from '@/lib/api-client';
-import type { MovieCard } from '@/types/movie';
+import type { MovieCard, MovieMoodFilter } from '@/types/movie';
 
 export type MovieFilters = {
   genre?: string;
   country?: string;
+  mood?: MovieMoodFilter;
   healing?: string;
   womensClub?: boolean;
   bestDramas?: boolean;
@@ -30,6 +31,7 @@ export const getMovies = async (
   const params = new URLSearchParams({ lang: locale });
   if (filters.genre) params.set('genre', filters.genre);
   if (filters.country) params.set('country', filters.country);
+  if (filters.mood) params.set('mood', filters.mood);
   if (filters.healing) params.set('healing', filters.healing);
   if (filters.womensClub) params.set('womensClub', 'true');
   if (filters.bestDramas) params.set('bestDramas', 'true');

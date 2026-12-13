@@ -46,6 +46,9 @@ export const ru: Dictionary = {
   'movies.empty': 'Ничего не найдено — попробуй сбросить фильтры.',
   'movies.filters.allGenres': 'Все жанры',
   'movies.filters.allCountries': 'Все страны',
+  'movies.filters.allMoods': 'Любое настроение',
+  'movies.filters.mood.uplifting': 'Светлое',
+  'movies.filters.mood.heavy': 'Тяжёлое',
   'movies.filters.reset': 'Сбросить',
 
   'movie.notFound': 'Фильм не найден.',

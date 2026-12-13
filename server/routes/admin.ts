@@ -51,6 +51,7 @@ const createMovieSchema = z.object({
   originalTitle: z.string().nullable().optional(),
   year: z.number().int().min(1880).max(2100).nullable().optional(),
   posterUrl: z.string().url().nullable().optional(),
+  mood: z.enum(['UPLIFTING', 'HEAVY']).nullable().optional(),
   imdbRating: z.number().min(0).max(10).nullable().optional(),
   otherRating: z.number().min(0).max(10).nullable().optional(),
   otherRatingSource: z.string().nullable().optional(),
@@ -200,6 +201,7 @@ router.post(
         originalTitle: input.originalTitle ?? null,
         year: input.year ?? null,
         posterUrl: input.posterUrl ?? null,
+        mood: input.mood ?? null,
         imdbRating: input.imdbRating ?? null,
         otherRating: input.otherRating ?? null,
         otherRatingSource: input.otherRatingSource ?? null,
@@ -306,6 +308,7 @@ router.patch(
           ? { isNotForEveryone: input.isNotForEveryone }
           : {}),
         ...(input.isIt !== undefined ? { isIt: input.isIt } : {}),
+        ...(input.mood !== undefined ? { mood: input.mood } : {}),
         ...(countryUpdate ? { country: countryUpdate } : {}),
         ...(genresUpdate ? { genres: genresUpdate } : {}),
         ...(input.healingSlugs !== undefined

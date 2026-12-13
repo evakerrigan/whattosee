@@ -15,6 +15,7 @@ import {
   type AdminMovieItem,
   type SearchCandidate,
 } from '@/features/admin/api';
+import type { MovieMood } from '@/types/movie';
 import styles from './admin.module.scss';
 
 interface MovieFormState {
@@ -23,6 +24,7 @@ interface MovieFormState {
   originalTitle: string;
   year: string;
   posterUrl: string;
+  mood: MovieMood | '';
   imdbRating: string;
   otherRating: string;
   otherRatingSource: string;
@@ -51,6 +53,7 @@ const emptyForm: MovieFormState = {
   originalTitle: '',
   year: '',
   posterUrl: '',
+  mood: '',
   imdbRating: '',
   otherRating: '',
   otherRatingSource: 'TMDB',
@@ -225,6 +228,7 @@ export const AdminRoute = () => {
       originalTitle: form.originalTitle.trim() || null,
       year: form.year.trim() ? Number(form.year.trim()) : null,
       posterUrl: form.posterUrl.trim() || null,
+      mood: form.mood || null,
       imdbRating: form.imdbRating.trim()
         ? Number(form.imdbRating.trim())
         : null,
@@ -270,6 +274,7 @@ export const AdminRoute = () => {
       originalTitle: m.originalTitle ?? '',
       year: m.year ? String(m.year) : '',
       posterUrl: m.posterUrl ?? '',
+      mood: m.mood ?? '',
       imdbRating: m.imdbRating != null ? String(m.imdbRating) : '',
       otherRating: m.otherRating != null ? String(m.otherRating) : '',
       otherRatingSource: m.otherRatingSource ?? 'TMDB',
@@ -642,6 +647,39 @@ export const AdminRoute = () => {
                 onChange={(e) => setForm({ ...form, isIt: e.target.checked })}
               />
               IT
+            </label>
+          </div>
+        </div>
+
+        <div className={styles.field}>
+          <span>Настроение</span>
+          <div className={styles.chips}>
+            <label className={styles.chipLabel}>
+              <input
+                type="radio"
+                name="mood"
+                checked={form.mood === ''}
+                onChange={() => setForm({ ...form, mood: '' })}
+              />
+              Не указано
+            </label>
+            <label className={styles.chipLabel}>
+              <input
+                type="radio"
+                name="mood"
+                checked={form.mood === 'UPLIFTING'}
+                onChange={() => setForm({ ...form, mood: 'UPLIFTING' })}
+              />
+              Светлое
+            </label>
+            <label className={styles.chipLabel}>
+              <input
+                type="radio"
+                name="mood"
+                checked={form.mood === 'HEAVY'}
+                onChange={() => setForm({ ...form, mood: 'HEAVY' })}
+              />
+              Тяжёлое
             </label>
           </div>
         </div>

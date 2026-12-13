@@ -13,15 +13,22 @@ datasource db {
   provider = "postgresql"
 }
 
+/// Настроение / послевкусие фильма.
+enum MovieMood {
+  UPLIFTING
+  HEAVY
+}
+
 /// Фильм — карточка подборки.
 /// Локализация: базовое поле — английский (основной язык), *Ru — русский.
 model Movie {
-  id            String  @id @default(cuid())
+  id            String     @id @default(cuid())
   title         String
   titleRu       String
   originalTitle String? // язык оригинала — не переводится
   year          Int?
   posterUrl     String?
+  mood          MovieMood?
 
   imdbRating        Float?
   otherRating       Float?

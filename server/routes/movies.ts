@@ -14,6 +14,7 @@ const router = Router();
 const listQuerySchema = z.object({
   genre: z.string().min(1).optional(),
   country: z.string().min(1).optional(),
+  mood: z.enum(['uplifting', 'heavy']).optional(),
   healing: z.string().min(1).optional(),
   womensClub: z.enum(['true', 'false']).optional(),
   bestDramas: z.enum(['true', 'false']).optional(),
@@ -21,7 +22,7 @@ const listQuerySchema = z.object({
   it: z.enum(['true', 'false']).optional(),
 });
 
-// GET /api/movies?genre=&country=&healing=&womensClub=&bestDramas=&notForEveryone=&it=&lang=
+// GET /api/movies?genre=&country=&mood=&healing=&womensClub=&bestDramas=&notForEveryone=&it=&lang=
 router.get(
   '/',
   asyncHandler(async (req, res) => {
@@ -32,6 +33,9 @@ router.get(
       where: {
         ...(q.genre ? { genres: { some: { slug: q.genre } } } : {}),
         ...(q.country ? { country: { slug: q.country } } : {}),
+        ...(q.mood
+          ? { mood: q.mood === 'uplifting' ? 'UPLIFTING' : 'HEAVY' }
+          : {}),
         ...(q.healing ? { healings: { some: { slug: q.healing } } } : {}),
         ...(q.womensClub === 'true' ? { isWomensClub: true } : {}),
         ...(q.bestDramas === 'true' ? { isBestDramas: true } : {}),

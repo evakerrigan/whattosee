@@ -15,6 +15,10 @@ export type HealingTag = {
   title: string;
 };
 
+export type MovieMood = 'UPLIFTING' | 'HEAVY';
+
+export type MovieMoodFilter = 'uplifting' | 'heavy';
+
 /** Карточка фильма в списках. */
 export type MovieCard = {
   id: string;
@@ -22,6 +26,7 @@ export type MovieCard = {
   originalTitle: string | null;
   year: number | null;
   posterUrl: string | null;
+  mood: MovieMood | null;
   imdbRating: number | null;
   otherRating: number | null;
   otherRatingSource: string | null;

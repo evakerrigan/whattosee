@@ -41,6 +41,7 @@ export const movieCardSelect = {
   originalTitle: true,
   year: true,
   posterUrl: true,
+  mood: true,
   imdbRating: true,
   otherRating: true,
   otherRatingSource: true,

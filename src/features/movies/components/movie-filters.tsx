@@ -1,10 +1,12 @@
 import { useTranslation } from '@/components/i18n';
+import type { MovieMoodFilter } from '@/types/movie';
 import { useCountries, useGenres } from '../api/get-filters';
 import styles from './movie-filters.module.scss';
 
 export type MovieFiltersValue = {
   genre?: string;
   country?: string;
+  mood?: MovieMoodFilter;
 };
 
 type MovieFiltersProps = {
@@ -16,7 +18,7 @@ export const MovieFilters = ({ value, onChange }: MovieFiltersProps) => {
   const { t } = useTranslation();
   const { data: genres } = useGenres();
   const { data: countries } = useCountries();
-  const hasFilters = Boolean(value.genre || value.country);
+  const hasFilters = Boolean(value.genre || value.country || value.mood);
 
   return (
     <div className={styles.filters}>
@@ -48,6 +50,21 @@ export const MovieFilters = ({ value, onChange }: MovieFiltersProps) => {
             {country.name} · {country._count.movies}
           </option>
         ))}
+      </select>
+
+      <select
+        className={styles.select}
+        value={value.mood ?? ''}
+        onChange={(e) =>
+          onChange({
+            ...value,
+            mood: (e.target.value as MovieMoodFilter) || undefined,
+          })
+        }
+      >
+        <option value="">{t('movies.filters.allMoods')}</option>
+        <option value="uplifting">{t('movies.filters.mood.uplifting')}</option>
+        <option value="heavy">{t('movies.filters.mood.heavy')}</option>
       </select>
 
       {hasFilters && (
