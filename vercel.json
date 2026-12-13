@@ -10,7 +10,7 @@
           "value": ".*(TelegramBot|WhatsApp|Discordbot|Twitterbot|vkShare|facebookexternalhit|Facebot|Slackbot|LinkedInBot|Pinterest|Applebot|Viber).*"
         }
       ],
-      "destination": "/api/og/movie/:id"
+      "destination": "/api"
     },
     { "source": "/((?!api).*)", "destination": "/index.html" }
   ]

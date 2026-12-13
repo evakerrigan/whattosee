@@ -24,74 +24,72 @@ function truncate(text: string, maxLength = 200): string {
   return `${normalized.slice(0, maxLength - 1).trimEnd()}…`;
 }
 
-// GET /api/og/movie/:id?lang=ru|en — HTML с Open Graph мета-тегами для ботов мессенджеров.
-router.get(
-  '/movie/:id',
-  asyncHandler(async (req, res) => {
-    const locale: Locale = req.query.lang === 'en' ? 'en' : 'ru';
+// GET /api/og/movie/:id?lang=ru|en (и /movies/:id через Vercel rewrite)
+export const handleMovieOg = asyncHandler(async (req, res) => {
+  const locale: Locale = req.query.lang === 'en' ? 'en' : 'ru';
 
-    const movie = await prisma.movie.findUnique({
-      where: { id: req.params.id },
-      select: {
-        id: true,
-        title: true,
-        titleRu: true,
-        year: true,
-        posterUrl: true,
-        description: true,
-        descriptionRu: true,
-        review: true,
-        reviewRu: true,
-      },
-    });
+  const movie = await prisma.movie.findUnique({
+    where: { id: req.params.id },
+    select: {
+      id: true,
+      title: true,
+      titleRu: true,
+      year: true,
+      posterUrl: true,
+      description: true,
+      descriptionRu: true,
+      review: true,
+      reviewRu: true,
+    },
+  });
 
-    const protoHeader = req.headers['x-forwarded-proto'];
-    const proto = Array.isArray(protoHeader)
-      ? protoHeader[0]
-      : (protoHeader ?? req.protocol ?? 'https');
-    const hostHeader = req.headers['x-forwarded-host'] ?? req.get('host');
-    const host = Array.isArray(hostHeader) ? hostHeader[0] : hostHeader;
-    const origin = host ? `${proto}://${host}` : '';
+  const protoHeader = req.headers['x-forwarded-proto'];
+  const proto = Array.isArray(protoHeader)
+    ? protoHeader[0]
+    : (protoHeader ?? req.protocol ?? 'https');
+  const hostHeader = req.headers['x-forwarded-host'] ?? req.get('host');
+  const host = Array.isArray(hostHeader) ? hostHeader[0] : hostHeader;
+  const origin = host ? `${proto}://${host}` : '';
 
-    const pageUrl = origin
-      ? `${origin}/movies/${req.params.id}?lang=${locale}`
-      : '';
-    const fallbackImage = origin ? `${origin}/og-image.png` : '/og-image.png';
+  const pageUrl = origin
+    ? `${origin}/movies/${req.params.id}?lang=${locale}`
+    : '';
+  const fallbackImage = origin ? `${origin}/og-image.png` : '/og-image.png';
 
-    const movieTitle = movie
-      ? pickLocale(movie.title, movie.titleRu, locale)
-      : '';
-    const ogTitle = movie
-      ? `${movieTitle}${movie.year ? ` (${movie.year})` : ''} — what to see`
-      : SITE_TITLE;
+  const movieTitle = movie
+    ? pickLocale(movie.title, movie.titleRu, locale)
+    : '';
+  const ogTitle = movie
+    ? `${movieTitle}${movie.year ? ` (${movie.year})` : ''} — what to see`
+    : SITE_TITLE;
 
-    const rawDescription = movie
-      ? locale === 'ru'
-        ? movie.reviewRu ||
-          movie.descriptionRu ||
-          movie.review ||
-          movie.description ||
-          SITE_DESCRIPTION
-        : movie.review ||
-          movie.description ||
-          movie.reviewRu ||
-          movie.descriptionRu ||
-          SITE_DESCRIPTION
-      : SITE_DESCRIPTION;
-    const ogDescription = truncate(rawDescription);
+  const rawDescription = movie
+    ? locale === 'ru'
+      ? movie.reviewRu ||
+        movie.descriptionRu ||
+        movie.review ||
+        movie.description ||
+        SITE_DESCRIPTION
+      : movie.review ||
+        movie.description ||
+        movie.reviewRu ||
+        movie.descriptionRu ||
+        SITE_DESCRIPTION
+    : SITE_DESCRIPTION;
+  const ogDescription = truncate(rawDescription);
 
-    const ogImage = movie?.posterUrl || fallbackImage;
+  const ogImage = movie?.posterUrl || fallbackImage;
 
-    res.setHeader('Content-Type', 'text/html; charset=utf-8');
-    res.setHeader(
-      'Cache-Control',
-      'public, s-maxage=86400, stale-while-revalidate=604800'
-    );
-    if (!movie) {
-      res.status(404);
-    }
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.setHeader(
+    'Cache-Control',
+    'public, s-maxage=86400, stale-while-revalidate=604800'
+  );
+  if (!movie) {
+    res.status(404);
+  }
 
-    res.send(`<!doctype html>
+  res.send(`<!doctype html>
 <html lang="${locale}">
   <head>
     <meta charset="UTF-8" />
@@ -113,7 +111,8 @@ router.get(
     <p>${escapeHtml(ogDescription)}</p>
   </body>
 </html>`);
-  })
-);
+});
+
+router.get('/movie/:id', handleMovieOg);
 
 export default router;
