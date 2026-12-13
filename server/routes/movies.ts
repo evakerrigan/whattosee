@@ -16,6 +16,7 @@ const listQuerySchema = z.object({
   country: z.string().min(1).optional(),
   mood: z.enum(['uplifting', 'heavy']).optional(),
   healing: z.string().min(1).optional(),
+  inHealing: z.enum(['true', 'false']).optional(),
   womensClub: z.enum(['true', 'false']).optional(),
   bestDramas: z.enum(['true', 'false']).optional(),
   notForEveryone: z.enum(['true', 'false']).optional(),
@@ -37,6 +38,7 @@ router.get(
           ? { mood: q.mood === 'uplifting' ? 'UPLIFTING' : 'HEAVY' }
           : {}),
         ...(q.healing ? { healings: { some: { slug: q.healing } } } : {}),
+        ...(q.inHealing === 'true' ? { healings: { some: {} } } : {}),
         ...(q.womensClub === 'true' ? { isWomensClub: true } : {}),
         ...(q.bestDramas === 'true' ? { isBestDramas: true } : {}),
         ...(q.notForEveryone === 'true' ? { isNotForEveryone: true } : {}),

@@ -8,6 +8,7 @@ export type MovieFilters = {
   country?: string;
   mood?: MovieMoodFilter;
   healing?: string;
+  inHealing?: boolean;
   womensClub?: boolean;
   bestDramas?: boolean;
   notForEveryone?: boolean;
@@ -33,6 +34,7 @@ export const getMovies = async (
   if (filters.country) params.set('country', filters.country);
   if (filters.mood) params.set('mood', filters.mood);
   if (filters.healing) params.set('healing', filters.healing);
+  if (filters.inHealing) params.set('inHealing', 'true');
   if (filters.womensClub) params.set('womensClub', 'true');
   if (filters.bestDramas) params.set('bestDramas', 'true');
   if (filters.notForEveryone) params.set('notForEveryone', 'true');

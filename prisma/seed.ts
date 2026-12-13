@@ -77,6 +77,15 @@ const healings = [
     descriptionRu:
       'Фильмы, которые возвращают внутреннюю опору, вкус к делу и желание двигаться вперёд.',
   },
+  {
+    slug: 'womens-motivation',
+    title: "Women's motivating",
+    titleRu: 'Мотивирующее женское',
+    description:
+      'Stories of women finding their voice, strength, and path on their own terms.',
+    descriptionRu:
+      'Истории о женщинах, которые находят свой голос, внутреннюю силу и собственный путь.',
+  },
 ];
 
 // --- Фильмы --------------------------------------------------------------
@@ -271,32 +280,35 @@ async function main() {
     });
   }
 
-  // Пересоздаём фильмы (у Movie нет natural-ключа) — связи в implicit m2m
-  // Prisma очистит автоматически при удалении.
-  await prisma.movie.deleteMany();
-
-  for (const m of movies) {
-    await prisma.movie.create({
-      data: {
-        title: m.title,
-        titleRu: m.titleRu,
-        originalTitle: m.originalTitle,
-        year: m.year,
-        imdbRating: m.imdbRating,
-        otherRatingSource: 'Kinopoisk',
-        description: m.description,
-        descriptionRu: m.descriptionRu,
-        review: m.review,
-        reviewRu: m.reviewRu,
-        ...(m.countrySlug
-          ? { country: { connect: { slug: m.countrySlug } } }
-          : {}),
-        genres: { connect: m.genreSlugs.map((slug) => ({ slug })) },
-        ...(m.healingSlugs?.length
-          ? { healings: { connect: m.healingSlugs.map((slug) => ({ slug })) } }
-          : {}),
-      },
-    });
+  // Стартовые фильмы добавляем только в пустую БД, чтобы повторный запуск
+  // db:seed (например, ради новых категорий) не удалял фильмы из админки.
+  const existingMoviesCount = await prisma.movie.count();
+  if (existingMoviesCount === 0) {
+    for (const m of movies) {
+      await prisma.movie.create({
+        data: {
+          title: m.title,
+          titleRu: m.titleRu,
+          originalTitle: m.originalTitle,
+          year: m.year,
+          imdbRating: m.imdbRating,
+          otherRatingSource: 'Kinopoisk',
+          description: m.description,
+          descriptionRu: m.descriptionRu,
+          review: m.review,
+          reviewRu: m.reviewRu,
+          ...(m.countrySlug
+            ? { country: { connect: { slug: m.countrySlug } } }
+            : {}),
+          genres: { connect: m.genreSlugs.map((slug) => ({ slug })) },
+          ...(m.healingSlugs?.length
+            ? {
+                healings: { connect: m.healingSlugs.map((slug) => ({ slug })) },
+              }
+            : {}),
+        },
+      });
+    }
   }
 
   const counts = {

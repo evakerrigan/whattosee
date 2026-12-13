@@ -1,10 +1,16 @@
 import { useTranslation } from '@/components/i18n';
 import { HealingCard, useHealings } from '@/features/healing';
+import { MovieGrid, useMovies } from '@/features/movies';
 import styles from './healing.module.scss';
 
 export const HealingRoute = () => {
   const { t } = useTranslation();
   const { data: healings, isLoading, isError } = useHealings();
+  const {
+    data: movies,
+    isLoading: moviesLoading,
+    isError: moviesError,
+  } = useMovies({ inHealing: true });
 
   return (
     <div>
@@ -22,6 +28,14 @@ export const HealingRoute = () => {
           ))}
         </div>
       )}
+
+      <section className={styles.moviesSection}>
+        {moviesLoading && (
+          <p className={styles.status}>{t('common.loading')}</p>
+        )}
+        {moviesError && <p className={styles.status}>{t('movies.error')}</p>}
+        {movies && movies.length > 0 && <MovieGrid movies={movies} />}
+      </section>
     </div>
   );
 };
