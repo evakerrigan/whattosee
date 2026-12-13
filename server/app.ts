@@ -6,6 +6,7 @@ import genresRouter from './routes/genres.js';
 import countriesRouter from './routes/countries.js';
 import healingsRouter from './routes/healings.js';
 import adminRouter from './routes/admin.js';
+import ogRouter from './routes/og.js';
 
 // Собираем Express-приложение (без запуска сервера), чтобы один и тот же app
 // использовался и локально (server/index.ts), и на Vercel (api/index.ts).
@@ -23,6 +24,7 @@ app.use('/api/genres', genresRouter);
 app.use('/api/countries', countriesRouter);
 app.use('/api/healings', healingsRouter);
 app.use('/api/admin', adminRouter);
+app.use('/api/og', ogRouter);
 
 // 404 для неизвестных путей под /api.
 app.use('/api', (_req, res) => {

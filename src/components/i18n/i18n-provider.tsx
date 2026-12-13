@@ -22,9 +22,13 @@ import {
 const isLocale = (value: string | null): value is Locale =>
   LOCALES.includes(value as Locale);
 
-// Начальное значение берём из <html lang>, выставленного скриптом в index.html
-// (он читает localStorage до отрисовки — по той же схеме, что и тема).
+// Начальное значение берём из ?lang= в URL (если открыта ссылка с языком),
+// иначе из <html lang>, выставленного скриптом в index.html.
 const getInitialLocale = (): Locale => {
+  const fromQuery = new URLSearchParams(window.location.search).get('lang');
+  if (isLocale(fromQuery)) {
+    return fromQuery;
+  }
   const attr = document.documentElement.getAttribute('lang');
   return isLocale(attr) ? attr : DEFAULT_LOCALE;
 };

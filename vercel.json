@@ -1,6 +1,17 @@
 {
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api" },
+    {
+      "source": "/movies/:id",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(TelegramBot|WhatsApp|Discordbot|Twitterbot|vkShare|facebookexternalhit|Facebot|Slackbot|LinkedInBot|Pinterest|Applebot|Viber).*"
+        }
+      ],
+      "destination": "/api/og/movie/:id"
+    },
     { "source": "/((?!api).*)", "destination": "/index.html" }
   ]
 }

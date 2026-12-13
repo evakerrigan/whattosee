@@ -1,12 +1,23 @@
-import { Link, useParams } from 'react-router-dom';
-import { useTranslation } from '@/components/i18n';
+import { useEffect } from 'react';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { useLocale, useTranslation } from '@/components/i18n';
 import { useMovie } from '@/features/movies';
 import styles from './movie.module.scss';
 
 export const MovieRoute = () => {
   const { t } = useTranslation();
+  const locale = useLocale();
   const { id = '' } = useParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { data: movie, isLoading, isError } = useMovie(id);
+
+  useEffect(() => {
+    if (searchParams.get('lang') !== locale) {
+      const next = new URLSearchParams(searchParams);
+      next.set('lang', locale);
+      setSearchParams(next, { replace: true });
+    }
+  }, [locale, searchParams, setSearchParams]);
 
   if (isLoading) {
     return <p className={styles.status}>{t('common.loading')}</p>;
